@@ -3,7 +3,7 @@ title: 数据目录与文件：.ibd、Redo、Undo、SDI 与临时文件
 section: 存储引擎
 order: 20
 description: 把数据目录里的每类文件与运行机制对应起来。
-published: true
+published: false
 ---
 
 本文基于 **MySQL 8.4 LTS**（本机实测版本 8.4.13，Windows）写作，涉及历史差异时与 **MySQL 5.7.44** 对照。原稿以 Linux 路径（`/var/lib/mysql`）为例，本篇改用本机 Windows 实测路径，但文件的种类与作用在两平台是一致的——只是路径分隔符不同。

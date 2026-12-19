@@ -3,7 +3,7 @@ title: 增删改：INSERT、UPDATE、DELETE 与 REPLACE
 section: SQL 基础
 order: 8
 description: 逐条分析写语句的语法、锁影响与可恢复性。
-published: true
+published: false
 ---
 
 本文基于 **MySQL 8.4 LTS**，实测输出来自本机 8.4.13（端口 3307）。DML（Data Manipulation Language）用于增删改数据记录：INSERT 插入、UPDATE 更新、DELETE 删除，外加一个 MySQL 特有的 REPLACE。这一篇把每条语句的语法和坑讲清，并从锁和可恢复性的角度理解它们的差异——这些差异在第 5、6 组的事务和日志里会进一步展开。

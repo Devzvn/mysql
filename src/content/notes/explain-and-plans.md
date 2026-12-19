@@ -3,7 +3,7 @@ title: EXPLAIN 与执行计划：type、key、rows、Extra 与 ANALYZE
 section: 索引与查询优化
 order: 26
 description: 读懂传统表格、JSON 与 TREE 输出，用实测计划验证判断。
-published: true
+published: false
 ---
 
 本文基于 **MySQL 8.4 LTS**（本机 8.4.13）；5.7.44 输出作为对照。EXPLAIN 是看懂优化器选择的第一工具，但要区分两件事：

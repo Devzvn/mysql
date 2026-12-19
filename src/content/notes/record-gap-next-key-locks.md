@@ -3,7 +3,7 @@ title: 锁（二）：记录、间隙、临键锁与加锁规则
 section: 事务与锁
 order: 34
 description: 把记录锁、间隙锁与临键锁落到具体 SQL 的加锁范围。
-published: true
+published: false
 ---
 
 本文基于 **MySQL 8.4 LTS**（本机 8.4.13）的 InnoDB，与 **5.7.44** 的差异单独标注。本篇所有锁信息都用本机 `performance_schema.data_locks` 实测取得（8.4 在 3307 端口），并给出 5.7 的对照查询方式。

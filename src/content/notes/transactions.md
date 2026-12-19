@@ -3,7 +3,7 @@ title: 事务：ACID、隔离级别与提交语义
 section: 事务与锁
 order: 31
 description: 从 ACID 到隔离级别，建立事务与一致性问题的坐标系。
-published: true
+published: false
 ---
 
 本文基于 **MySQL 8.4 LTS**（本机 8.4.13）的 InnoDB，与 **5.7.44** 的差异单独标注。文中所有命令和输出都在本机两个实例上实测过：8.4 用 3307 端口，5.7 用 3308 端口。

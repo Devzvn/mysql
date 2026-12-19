@@ -3,7 +3,7 @@ title: 分库分表：拆分方式、主键策略与扩容
 section: 复制与高可用
 order: 45
 description: 从垂直拆分到水平分片，讨论主键、路由与扩容。
-published: true
+published: false
 ---
 
 本文基于 **MySQL 8.4 LTS**，与 5.7 的差异单独标注；文中涉及的拆分、ID 生成与扩容策略与具体版本无关，代码按 8.4 语法书写。

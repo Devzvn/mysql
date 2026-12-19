@@ -3,7 +3,7 @@ title: 聚合、GROUP BY 与窗口函数
 section: SQL 基础
 order: 11
 description: 比较分组聚合与窗口计算，覆盖 MySQL 8 的窗口函数。
-published: true
+published: false
 ---
 
 本文基于 **MySQL 8.4 LTS**，实测输出来自本机 8.4.13（端口 3307）。这一篇解决一类常见需求：对数据做汇总和排名。先讲传统的聚合函数与 GROUP BY 分组，再讲 MySQL 8.0 才引入的**窗口函数**——它解决了"既要明细、又要汇总"这个 GROUP BY 做不到的场景。窗口函数原稿没有内容，本篇按 8.4 的实际能力完整补写。

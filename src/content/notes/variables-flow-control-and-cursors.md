@@ -3,7 +3,7 @@ title: 变量、流程控制与游标
 section: 数据库对象
 order: 15
 description: 用局部变量、条件、循环与游标写复杂的服务器端逻辑。
-published: true
+published: false
 ---
 
 本文基于 **MySQL 8.4 LTS**（本机实测版本 8.4.13）写作，涉及历史差异时与 **MySQL 5.7.44** 对照。

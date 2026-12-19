@@ -3,7 +3,7 @@ title: 复制延迟与一致性：半同步、并行复制与无损复制
 section: 复制与高可用
 order: 43
 description: 定位复制延迟，比较半同步与并行回放的一致性边界。
-published: true
+published: false
 ---
 
 本文基于 **MySQL 8.4 LTS**，与 5.7 的差异单独标注；文中实测输出来自本机 8.4.13（端口 3307）与 5.7.44（端口 3308）。

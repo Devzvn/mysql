@@ -3,7 +3,7 @@ title: 升级与兼容：8.0 → 8.4 → 9.7 与 26.x
 section: 运维与调优
 order: 49
 description: 按官方升级路径评估 8.0 到 8.4、9.7 与日历版本的风险。
-published: true
+published: false
 ---
 
 本文基于 **MySQL 8.4 LTS**，版本状态按 2026 年 12 月的官方信息说明，与 5.7 的差异单独标注。这是整套专栏的最后一篇。

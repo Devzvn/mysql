@@ -3,7 +3,7 @@ title: InnoDB 架构与线程模型：后台任务与 IO
 section: 存储引擎
 order: 18
 description: 从内存结构到后台线程，读懂 InnoDB 如何把页刷到磁盘。
-published: true
+published: false
 ---
 
 本文基于 **MySQL 8.4 LTS**（本机实测版本 8.4.13）写作，涉及历史差异时与 **MySQL 5.7.44** 对照。

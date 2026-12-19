@@ -3,7 +3,7 @@ title: MySQL 的整体架构：连接层、Server 层与存储引擎层
 section: 导引
 order: 2
 description: 拆开连接管理、解析优化与可插拔存储引擎三层职责。
-published: true
+published: false
 ---
 
 本文基于 **MySQL 8.4 LTS**，实测输出来自本机 8.4.13（端口 3307），与 5.7.44 的差异单独标注。上一篇给出了"一条 SQL 从客户端到磁盘"的地图，这一篇把地图上的分层结构放大：MySQL 自顶向下分成连接层、Server 层、存储引擎层和系统文件层，每层各管什么，为什么这么分。

@@ -3,7 +3,7 @@ title: 索引设计：选择性、最左前缀与覆盖索引
 section: 索引与查询优化
 order: 24
 description: 把列顺序、选择性与覆盖扫描放进可执行的索引设计流程。
-published: true
+published: false
 ---
 
 本文基于 **MySQL 8.4 LTS**（本机 8.4.13）的 InnoDB；与 5.7.44 的差异单独标注。借助上一篇的 B+ 树结构，这篇把“该建什么索引”从经验口诀变成一组可验证的判断。

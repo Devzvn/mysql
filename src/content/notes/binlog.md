@@ -3,7 +3,7 @@ title: Binlog：格式、写入与用途
 section: 日志与恢复
 order: 38
 description: 比较 STATEMENT、ROW 与 MIXED 格式，并解释 binlog 的写入链路。
-published: true
+published: false
 ---
 
 本文基于 **MySQL 8.4 LTS**，与 5.7 的差异单独标注；文中实测输出来自本机 8.4.13（端口 3307）与 5.7.44（端口 3308）。

@@ -3,7 +3,7 @@ title: 高可用架构：主从、双主、MHA 与 MGR
 section: 复制与高可用
 order: 44
 description: 对比几种高可用拓扑，说明 MHA 的历史位置与 MGR 的现状。
-published: true
+published: false
 ---
 
 本文基于 **MySQL 8.4 LTS**，与 5.7 的差异单独标注；文中涉及的工具版本与维护状态按 2026 年的现状说明。

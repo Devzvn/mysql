@@ -3,7 +3,7 @@ title: 两阶段提交与崩溃恢复：Redo 与 Binlog 怎么对上
 section: 日志与恢复
 order: 39
 description: 用两阶段提交解释 Redo 与 Binlog 的一致性边界。
-published: true
+published: false
 ---
 
 本文基于 **MySQL 8.4 LTS**，与 5.7 的差异单独标注。

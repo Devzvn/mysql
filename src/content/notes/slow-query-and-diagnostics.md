@@ -3,7 +3,7 @@ title: 慢查询日志与优化器诊断：slow log、TRACE 与 sys schema
 section: 索引与查询优化
 order: 29
 description: 用慢日志定位 SQL，用 TRACE 和 sys schema 解释优化器行为。
-published: true
+published: false
 ---
 
 本文基于 **MySQL 8.4 LTS**（本机 8.4.13）的日志与诊断工具；5.7.44 的差异单独标注。前面几篇回答“怎么读一条 SQL 的计划”，这一篇回答“先找到那条 SQL，再解释优化器为什么这么选”。

@@ -3,7 +3,7 @@ title: 库与表：CREATE、ALTER、DROP 在做什么
 section: SQL 基础
 order: 4
 description: 从建库建表到变更与删除，理解 DDL 的语义与代价。
-published: true
+published: false
 ---
 
 本文基于 **MySQL 8.4 LTS**，实测输出来自本机 8.4.13（端口 3307），与 5.7.44 的差异单独标注。从这一篇起进入 SQL 基础组，先把最基础的 DDL 讲扎实：库、表是怎么建出来的，ALTER 到底改了什么，DROP 又删掉了什么。这些语句天天用，但很多人只记住了语法，没搞清它们背后的语义和代价。

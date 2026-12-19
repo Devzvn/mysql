@@ -3,7 +3,7 @@ title: Undo Log：版本链、回滚与 Purge
 section: 日志与恢复
 order: 37
 description: 沿着 Undo Log 看回滚、MVCC 与 purge 的协作。
-published: true
+published: false
 ---
 
 本文基于 **MySQL 8.4 LTS** 的 InnoDB，与 5.7 的差异单独标注；文中实测输出来自本机 8.4.13（端口 3307）与 5.7.44（端口 3308）。

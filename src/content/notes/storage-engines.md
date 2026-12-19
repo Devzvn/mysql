@@ -3,7 +3,7 @@ title: 存储引擎：InnoDB、MyISAM、Memory 与 CSV 的位置
 section: 存储引擎
 order: 17
 description: 比较常见引擎的事务、锁、索引与适用场景。
-published: true
+published: false
 ---
 
 本文基于 **MySQL 8.4 LTS**（本机实测版本 8.4.13）写作，涉及历史差异时与 **MySQL 5.7.44** 对照。

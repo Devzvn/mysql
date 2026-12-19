@@ -3,7 +3,7 @@ title: MVCC：版本链、ReadView 与当前读
 section: 事务与锁
 order: 32
 description: 沿着版本链与 ReadView 解释一致性读怎样看到该看的行。
-published: true
+published: false
 ---
 
 本文基于 **MySQL 8.4 LTS**（本机 8.4.13）的 InnoDB，与 **5.7.44** 的差异单独标注。文中的可见性对比实验都在本机 3307（8.4）与 3308（5.7）两个实例上跑过。

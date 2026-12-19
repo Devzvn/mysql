@@ -3,7 +3,7 @@ title: 锁（一）：并发问题、锁分类、表锁与行锁
 section: 事务与锁
 order: 33
 description: 先分清共享锁、排他锁与意向锁，再进入 InnoDB 行锁。
-published: true
+published: false
 ---
 
 本文基于 **MySQL 8.4 LTS**（本机 8.4.13）的 InnoDB，与 **5.7.44** 的差异单独标注。文中的锁信息查询在 3307（8.4）与 3308（5.7）两个实例上实测过。

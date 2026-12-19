@@ -3,7 +3,7 @@ title: 锁（三）：死锁、悲观锁、乐观锁与隐式锁
 section: 事务与锁
 order: 35
 description: 读懂死锁日志，比较悲观与乐观并发控制。
-published: true
+published: false
 ---
 
 本文基于 **MySQL 8.4 LTS**（本机 8.4.13）的 InnoDB，与 **5.7.44** 的差异单独标注。本篇的死锁日志与隐式锁等待都在本机实测取得。

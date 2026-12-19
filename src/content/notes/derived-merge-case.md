@@ -3,7 +3,7 @@ title: 实战：派生表合并与一个 derived_merge 事故
 section: 索引与查询优化
 order: 30
 description: 复现一个由派生表合并引发的错结果，并给出 8.4 与 5.7 的修复路径。
-published: true
+published: false
 ---
 
 本文基于 **MySQL 8.4 LTS**（本机 8.4.13）与 **MySQL 5.7.44** 的实测输出。这是一个把优化器重写、SQL 标准和业务正确性放在一起看的案例：SQL 能跑出结果，不代表结果是对的。

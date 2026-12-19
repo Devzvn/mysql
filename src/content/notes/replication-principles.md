@@ -3,7 +3,7 @@ title: 主从复制原理：dump 线程、Relay Log 与回放
 section: 复制与高可用
 order: 41
 description: 从 binlog dump 到 SQL 回放，梳理异步复制的完整路径。
-published: true
+published: false
 ---
 
 本文基于 **MySQL 8.4 LTS**，与 5.7 的差异单独标注；文中实测输出来自本机 8.4.13（端口 3307）与 5.7.44（端口 3308）。

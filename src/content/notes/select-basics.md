@@ -3,7 +3,7 @@ title: 单表查询：书写顺序与逻辑执行顺序
 section: SQL 基础
 order: 9
 description: 把 SELECT 的书写顺序与逻辑执行顺序对齐到真实结果。
-published: true
+published: false
 ---
 
 本文基于 **MySQL 8.4 LTS**，实测输出来自本机 8.4.13（端口 3307）。SELECT 用得最多，也最容易因为"书写顺序≠执行顺序"写出错误结果。这一篇把单表 SELECT 的完整形态讲清，并反复强调一个核心：**SQL 按 `SELECT → FROM → WHERE → GROUP BY → HAVING → ORDER BY → LIMIT` 书写，但数据库按 `FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT` 的逻辑顺序执行**。理解了后者，很多"为什么别名不能在 WHERE 用""为什么 WHERE 不能用聚合函数"就迎刃而解。

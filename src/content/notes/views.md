@@ -3,7 +3,7 @@ title: 视图：虚拟表、可更新性与限制
 section: 数据库对象
 order: 13
 description: 理解视图的定义存储、可更新条件与对优化器的影响。
-published: true
+published: false
 ---
 
 本文基于 **MySQL 8.4 LTS**（本机实测版本 8.4.13）写作，涉及历史差异时与 **MySQL 5.7.44** 对照。

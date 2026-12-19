@@ -3,7 +3,7 @@ title: InnoDB 存储结构：表空间、段、区、页与行格式
 section: 存储引擎
 order: 19
 description: 按层级拆解表空间到行，理解 Compact 与 Dynamic 行格式。
-published: true
+published: false
 ---
 
 本文基于 **MySQL 8.4 LTS**（本机实测版本 8.4.13）写作，涉及历史差异时与 **MySQL 5.7.44** 对照。

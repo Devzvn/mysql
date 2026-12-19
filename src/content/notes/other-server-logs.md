@@ -3,7 +3,7 @@ title: 其他日志：错误日志、通用查询日志与中继日志
 section: 日志与恢复
 order: 40
 description: 分清服务器层日志与复制、诊断相关日志。
-published: true
+published: false
 ---
 
 本文基于 **MySQL 8.4 LTS**，与 5.7 的差异单独标注；文中实测输出来自本机 8.4.13（端口 3307）与 5.7.44（端口 3308）。

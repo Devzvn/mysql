@@ -3,7 +3,7 @@ title: 备份与恢复：mysqldump、物理备份与时间点恢复
 section: 运维与调优
 order: 46
 description: 按恢复目标选择逻辑或物理备份，并演练时间点恢复。
-published: true
+published: false
 ---
 
 本文基于 **MySQL 8.4 LTS**，与 5.7 的差异单独标注；文中实测输出来自本机 8.4.13（端口 3307），备份工具为同版本 `mysqldump 8.4.13`。

@@ -3,7 +3,7 @@ title: 存储过程与函数：变量、参数与流程控制
 section: 数据库对象
 order: 14
 description: 把一段 SQL 封装成可调用程序，分清过程与函数。
-published: true
+published: false
 ---
 
 本文基于 **MySQL 8.4 LTS**（本机实测版本 8.4.13）写作，涉及历史差异时与 **MySQL 5.7.44** 对照。

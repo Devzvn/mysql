@@ -3,7 +3,7 @@ title: 搭建一主一从：账号、GTID 与复制线程
 section: 复制与高可用
 order: 42
 description: 按可操作的顺序配置一主一从，并解释 GTID 的作用。
-published: true
+published: false
 ---
 
 本文基于 **MySQL 8.4 LTS**，与 5.7 的差异单独标注；文中实测输出来自本机 8.4.13（端口 3307）与 5.7.44（端口 3308）。

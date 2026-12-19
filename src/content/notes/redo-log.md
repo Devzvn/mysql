@@ -3,7 +3,7 @@ title: Redo Log：WAL、环形写入与 Checkpoint
 section: 日志与恢复
 order: 36
 description: 理解重做日志如何把随机写变成顺序写并支撑崩溃恢复。
-published: true
+published: false
 ---
 
 本文基于 **MySQL 8.4 LTS** 的 InnoDB，与 5.7 的差异单独标注；文中实测输出来自本机 8.4.13（端口 3307）与 5.7.44（端口 3308）。

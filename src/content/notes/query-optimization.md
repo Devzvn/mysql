@@ -3,7 +3,7 @@ title: 查询优化：连接、子查询、排序、分组与分页
 section: 索引与查询优化
 order: 28
 description: 把连接顺序、半连接、文件排序与深分页放进同一套优化框架。
-published: true
+published: false
 ---
 
 本文基于 **MySQL 8.4 LTS**（本机 8.4.13）的 InnoDB 优化器；5.7.44 在连接算法、CTE 与窗口函数上的差异单独标注。前几篇解决“索引怎么建”，这一篇处理“SQL 怎么写”。

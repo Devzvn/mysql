@@ -3,7 +3,7 @@ title: Buffer Pool：页缓存、LRU 与刷脏
 section: 存储引擎
 order: 21
 description: 理解缓冲池的分链表 LRU、脏页刷新与命中率诊断。
-published: true
+published: false
 ---
 
 本文基于 **MySQL 8.4 LTS**（本机实测版本 8.4.13）写作，涉及历史差异时与 **MySQL 5.7.44** 对照。

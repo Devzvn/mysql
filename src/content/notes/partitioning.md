@@ -3,7 +3,7 @@ title: 分区表：Range、List、Hash、Key 与分区裁剪
 section: 存储引擎
 order: 22
 description: 按分区类型与裁剪条件设计大表，并识别分区限制。
-published: true
+published: false
 ---
 
 本文基于 **MySQL 8.4 LTS**（本机实测版本 8.4.13）写作，涉及历史差异时与 **MySQL 5.7.44** 对照。
