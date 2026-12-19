@@ -3,6 +3,7 @@ import BaseLayout from './BaseLayout.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Prose from '../components/Prose.astro';
+import CodeBlocks from '../components/CodeBlocks.astro';
 import NoteNav from '../components/NoteNav.astro';
 import ContentsRail from '../components/ContentsRail.astro';
 import RepoNav from '../components/RepoNav.astro';
@@ -75,6 +76,7 @@ const editUrl = site.githubRepo
       <Prose>
         <slot />
       </Prose>
+      <CodeBlocks />
 
       <NoteNav prev={prev} next={next} />
     </article>

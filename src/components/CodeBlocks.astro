@@ -1,0 +1,101 @@
+---
+---
+
+<script>
+  const languageNames: Record<string, string> = {
+    bash: 'Bash',
+    sh: 'Shell',
+    shell: 'Shell',
+    zsh: 'Zsh',
+    powershell: 'PowerShell',
+    ps1: 'PowerShell',
+    javascript: 'JavaScript',
+    js: 'JavaScript',
+    typescript: 'TypeScript',
+    ts: 'TypeScript',
+    jsx: 'JSX',
+    tsx: 'TSX',
+    python: 'Python',
+    py: 'Python',
+    java: 'Java',
+    kotlin: 'Kotlin',
+    sql: 'SQL',
+    json: 'JSON',
+    yaml: 'YAML',
+    yml: 'YAML',
+    html: 'HTML',
+    css: 'CSS',
+    xml: 'XML',
+    markdown: 'Markdown',
+    md: 'Markdown',
+    text: '文本',
+    plaintext: '文本',
+    txt: '文本',
+  };
+
+  function languageLabel(raw: string) {
+    const key = raw.trim().toLowerCase();
+    if (!key) return '文本';
+    return languageNames[key] ?? raw;
+  }
+
+  async function copyText(text: string) {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return;
+    }
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.left = '-9999px';
+    document.body.appendChild(area);
+    area.select();
+    document.execCommand('copy');
+    area.remove();
+  }
+
+  function enhanceCodeBlocks() {
+    const blocks = document.querySelectorAll<HTMLPreElement>('.prose pre.astro-code');
+    for (const pre of blocks) {
+      if (pre.parentElement?.classList.contains('code-block')) continue;
+
+      const wrap = document.createElement('div');
+      wrap.className = 'code-block';
+
+      const bar = document.createElement('div');
+      bar.className = 'code-block__bar';
+
+      const lang = document.createElement('span');
+      lang.className = 'code-block__lang';
+      lang.textContent = languageLabel(pre.dataset.language ?? '');
+
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'code-block__copy';
+      button.textContent = '复制';
+      button.setAttribute('aria-label', '复制代码');
+
+      button.addEventListener('click', async () => {
+        const code = pre.querySelector('code')?.textContent ?? pre.textContent ?? '';
+        try {
+          await copyText(code.replace(/\n$/, ''));
+          button.textContent = '已复制';
+          button.dataset.copied = 'true';
+        } catch {
+          button.textContent = '复制失败';
+        }
+        window.setTimeout(() => {
+          button.textContent = '复制';
+          delete button.dataset.copied;
+        }, 1600);
+      });
+
+      bar.append(lang, button);
+      pre.parentNode?.insertBefore(wrap, pre);
+      wrap.append(bar, pre);
+    }
+  }
+
+  enhanceCodeBlocks();
+</script>

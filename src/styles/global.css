@@ -246,6 +246,64 @@ body {
   margin-inline: auto;
 }
 
+.prose .code-block {
+  margin: 1.5rem 0;
+  overflow: hidden;
+  background: #1a1a2e;
+  border: 1px solid color-mix(in srgb, var(--color-gold-pale) 60%, transparent);
+  border-radius: 0.75rem;
+  box-shadow: 0 4px 12px rgba(26, 26, 46, 0.12);
+}
+
+.prose .code-block__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.45rem 0.85rem;
+  background: #12121f;
+  border-bottom: 1px solid color-mix(in srgb, var(--color-gold) 28%, transparent);
+}
+
+.prose .code-block__lang {
+  color: var(--color-gold-light);
+  font: 500 0.75rem/1.4 var(--font-mono);
+  letter-spacing: 0.04em;
+}
+
+.prose .code-block__copy {
+  padding: 0.15rem 0.55rem;
+  color: #e8c47a;
+  background: transparent;
+  border: 1px solid color-mix(in srgb, var(--color-gold) 45%, transparent);
+  border-radius: 0.4rem;
+  font: 500 0.75rem/1.4 var(--font-sans);
+  cursor: pointer;
+}
+
+.prose .code-block__copy:hover,
+.prose .code-block__copy[data-copied='true'] {
+  color: #1a1a2e;
+  background: var(--color-gold-light);
+  border-color: var(--color-gold-light);
+}
+
+.prose .code-block pre {
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+[data-theme="dark"] .prose .code-block {
+  background: #1a1a2a;
+  border-color: var(--color-gold-pale);
+}
+
+[data-theme="dark"] .prose .code-block__bar {
+  background: #10101a;
+}
+
 .prose .run-result {
   margin: 0 0 1.5rem;
 }
