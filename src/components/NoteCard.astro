@@ -1,0 +1,27 @@
+---
+interface Props {
+  id: string;
+  title: string;
+  order: number;
+  description: string;
+  published: boolean;
+}
+
+const { id, title, order, description, published } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const label = String(order).padStart(2, '0');
+---
+
+{published ? (
+  <a href={`${base}notes/${id}/`} class="relative block p-6 rounded-lg border border-gold-pale/80 bg-paper-warm hover:border-gold-light hover:shadow-md transition-all group overflow-hidden h-full">
+    <div class="chapter-num">{label}</div>
+    <h3 class="relative text-lg font-bold font-sans leading-snug mb-2 group-hover:text-gold transition-colors">{title}</h3>
+    <p class="relative text-sm text-ink-muted leading-relaxed">{description}</p>
+  </a>
+) : (
+  <div class="relative p-6 rounded-lg border border-gold-pale/30 bg-paper-warm/50 overflow-hidden h-full">
+    <div class="chapter-num opacity-10">{label}</div>
+    <h3 class="relative text-lg font-bold font-sans leading-snug mb-2 text-ink-muted/50">{title}</h3>
+    <p class="relative text-sm text-ink-muted/30">即将发布</p>
+  </div>
+)}

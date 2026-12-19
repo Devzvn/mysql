@@ -1,0 +1,84 @@
+---
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+interface Props {
+  headings: Heading[];
+}
+
+const items = Astro.props.headings.filter((heading) => heading.depth === 2 || heading.depth === 3);
+---
+
+{items.length > 0 && (
+  <nav id="page-toc" class="page-toc" aria-labelledby="page-toc-label">
+    <p id="page-toc-label" class="rail-kicker">本页目录</p>
+    <ul>
+      {items.map((heading) => (
+        <li>
+          <a href={`#${heading.slug}`} data-toc-target={heading.slug} class:list={['toc-link', heading.depth === 3 && 'is-child']}>{heading.text}</a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+)}
+
+<script>
+  const links = Array.from(document.querySelectorAll('.toc-link[data-toc-target]'));
+  const bySlug = new Map();
+  for (const link of links) {
+    const slug = link.dataset.tocTarget;
+    if (!slug) continue;
+    bySlug.set(slug, [...(bySlug.get(slug) ?? []), link]);
+  }
+  const headings = [...bySlug.keys()].map((slug) => document.getElementById(slug)).filter(Boolean);
+  const current = document.querySelector('[data-contents-current]');
+  if (headings[0] && current) current.textContent = bySlug.get(headings[0].id)?.[0]?.textContent?.trim() ?? '';
+
+  const setActive = (id: string) => {
+    for (const link of links) link.classList.remove('is-active');
+    for (const link of bySlug.get(id) ?? []) link.classList.add('is-active');
+    if (current) current.textContent = bySlug.get(id)?.[0]?.textContent?.trim() ?? '';
+  };
+
+  if (headings.length) {
+    const visible = new Set();
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) visible.add(entry.target.id);
+        else visible.delete(entry.target.id);
+      }
+      let topId = '';
+      let topY = Infinity;
+      for (const id of visible) {
+        const y = document.getElementById(id)?.getBoundingClientRect().top ?? Infinity;
+        if (y < topY) { topY = y; topId = id; }
+      }
+      if (topId) setActive(topId);
+    }, { rootMargin: '-20% 0px -70% 0px', threshold: 0 });
+    for (const heading of headings) observer.observe(heading);
+  }
+</script>
+
+<style>
+  .page-toc ul { margin: 0; padding: 0; list-style: none; }
+  .rail-kicker {
+    margin: 0 0 0.75rem;
+    color: color-mix(in srgb, var(--color-ink-muted) 55%, transparent);
+    font: 500 10px/1 var(--font-mono);
+    letter-spacing: 0.16em;
+  }
+  .toc-link {
+    display: block;
+    padding: 0.375rem 0 0.375rem 0.7rem;
+    border-left: 2px solid transparent;
+    color: color-mix(in srgb, var(--color-ink-muted) 82%, transparent);
+    font-size: 13px;
+    line-height: 1.45;
+    text-decoration: none;
+  }
+  .toc-link.is-child { padding-left: 1.35rem; }
+  .toc-link:hover { color: var(--color-ink); }
+  .toc-link.is-active { color: var(--color-ink); border-left-color: var(--color-gold); }
+</style>

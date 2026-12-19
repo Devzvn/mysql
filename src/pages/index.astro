@@ -1,0 +1,82 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Hero from '../components/Hero.astro';
+import NoteCard from '../components/NoteCard.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import { sections, site } from '../site';
+
+const notes = (await getCollection('notes')).sort((a, b) => a.data.order - b.data.order);
+const published = notes.filter((note) => note.data.published);
+const start = published[0];
+
+const steps = sections.flatMap((section) => {
+  const note = published.find((item) => item.data.section === section.title);
+  if (!note) return [];
+  return [{
+    id: note.id,
+    title: note.data.title,
+    detail: note.data.description,
+    label: section.title,
+  }];
+}).slice(0, 3);
+
+const grouped = sections
+  .map((section) => ({
+    section,
+    notes: notes.filter((note) => note.data.section === section.title),
+  }))
+  .filter((group) => group.notes.length > 0);
+---
+
+<BaseLayout title={`${site.name} — ${site.lead}`} description={site.description}>
+  <a class="skip-link" href="#main-content">跳到正文</a>
+  <Header />
+  <main id="main-content" class="max-w-6xl mx-auto px-6">
+    <Hero publishedCount={published.length} steps={steps} startId={start?.id} />
+
+    <div id="notes" class="directory">
+      <h2>{site.directoryTitle}</h2>
+      <p>{site.directoryHint}</p>
+    </div>
+
+    {grouped.map(({ section, notes: items }) => (
+      <section id={`sec-${section.title}`} class="mb-12">
+        <SectionHeading title={section.title} />
+        <div class="grid md:grid-cols-2 gap-5">
+          {items.map((note) => (
+            <NoteCard
+              id={note.id}
+              title={note.data.title}
+              order={note.data.order}
+              description={note.data.description}
+              published={note.data.published}
+            />
+          ))}
+        </div>
+      </section>
+    ))}
+  </main>
+  <Footer />
+</BaseLayout>
+
+<style>
+  .skip-link {
+    position: absolute;
+    left: 1.5rem;
+    top: 0.75rem;
+    z-index: 60;
+    padding: 0.75rem 1rem;
+    border-radius: 6px;
+    color: var(--color-paper);
+    background: var(--color-ink);
+    transform: translateY(-200%);
+  }
+  .skip-link:focus { transform: none; }
+  .directory { margin-bottom: 0.5rem; }
+  .directory h2 { margin: 0; font: 700 1.5rem/1.5 var(--font-sans); }
+  .directory p { margin: 0.35rem 0 0; color: var(--color-ink-muted); font-size: 0.875rem; }
+  section :global(.section-banner:first-child) { margin-top: 2.5rem; }
+</style>

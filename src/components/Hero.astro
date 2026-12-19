@@ -1,0 +1,216 @@
+---
+import { site } from '../site';
+
+interface Step {
+  id: string;
+  title: string;
+  detail: string;
+  label: string;
+}
+
+interface Props {
+  publishedCount: number;
+  steps: Step[];
+  startId?: string;
+}
+
+const { publishedCount, steps, startId } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+
+<section class:list={['note-hero', steps.length === 0 && 'is-solo']} aria-labelledby="note-title">
+  <div class="note-hero__main">
+    <div class="note-hero__intro">
+      <div class="note-hero__eyebrow">
+        <span>{site.eyebrow}</span>
+      </div>
+      <h1 id="note-title">{site.name}</h1>
+      <p class="note-hero__description" set:html={site.summary.replace('\n', '<br />')} />
+      <p class="note-hero__version"><span aria-hidden="true"></span>{site.status}</p>
+      <div class="note-hero__actions">
+        {startId && (
+          <a href={`${base}notes/${startId}/`} class="note-hero__primary">
+            开始阅读
+            <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 12h16m-6-6 6 6-6 6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          </a>
+        )}
+        <a href="#notes" class="note-hero__secondary">浏览{site.directoryTitle}</a>
+      </div>
+      <p class="note-hero__formats">{site.formats}</p>
+    </div>
+
+    {steps.length > 0 && <aside class="learning-route" aria-labelledby="learning-route-title">
+      <div class="learning-route__heading">
+        <h2 id="learning-route-title">{site.routeTitle}</h2>
+        <p>{site.routeHint}</p>
+      </div>
+      <ol class="learning-route__steps">
+        {steps.map((step, index) => (
+          <li>
+            <a href={`${base}notes/${step.id}/`}>
+              <span class="learning-route__number" aria-hidden="true">{index + 1}</span>
+              <span>
+                <span class="learning-route__label"><strong>{step.title}</strong><span>{step.label}</span></span>
+                <span class="learning-route__detail">{step.detail}</span>
+              </span>
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m9 5 7 7-7 7" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            </a>
+          </li>
+        ))}
+      </ol>
+      {site.routeFootLabel && (
+        <p class="learning-route__note">{site.routeFootLabel} <a href={`${base}notes/welcome/#换成你的笔记`}>{site.routeFootLink}</a></p>
+      )}
+    </aside>}
+  </div>
+
+  <div class="note-hero__footer">
+    <div class="note-hero__author">
+      {site.authorUrl ? (
+        <a href={site.authorUrl} target="_blank" rel="noopener">{site.author}</a>
+      ) : (
+        <span class="note-hero__name">{site.author}</span>
+      )}
+      {site.authorRole && <span>{site.authorRole}</span>}
+      <span class="note-hero__published">已发布 {publishedCount} 篇</span>
+    </div>
+    {site.githubUrl && (
+      <a href={site.githubUrl} target="_blank" rel="noopener" class="note-hero__repo">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9L12 3Z" stroke-width="1.5" stroke-linejoin="round" /></svg>
+        GitHub
+      </a>
+    )}
+  </div>
+</section>
+
+<style>
+  .note-hero {
+    padding: clamp(2.5rem, 6vw, 5rem) 0 2.75rem;
+    font-family: var(--font-sans);
+  }
+  .note-hero__main {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(2rem, 5vw, 4.5rem);
+  }
+  .note-hero.is-solo .note-hero__main { grid-template-columns: minmax(0, 42rem); }
+  .note-hero__eyebrow {
+    margin-bottom: 1.6rem;
+    color: var(--color-ink-muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.08em;
+  }
+  h1 {
+    margin: 0 0 1.25rem;
+    color: var(--color-ink);
+    font-size: clamp(2.25rem, 4.7vw, 3.45rem);
+    font-weight: 900;
+    letter-spacing: -0.055em;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  .note-hero__description {
+    margin: 0;
+    color: var(--color-ink-muted);
+    font-size: clamp(1rem, 1.65vw, 1.25rem);
+    line-height: 1.85;
+  }
+  .note-hero__version {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 1rem 0 1.8rem;
+    color: var(--color-ink-muted);
+    font-size: 0.75rem;
+  }
+  .note-hero__version > span { width: 6px; height: 6px; border-radius: 50%; background: var(--color-gold); }
+  .note-hero__actions { display: flex; align-items: center; flex-wrap: wrap; gap: 0.8rem 1.5rem; }
+  .note-hero__primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    min-height: 48px;
+    padding: 0.75rem 1.5rem;
+    border: 1px solid var(--color-ink);
+    border-radius: 8px;
+    background: var(--color-ink);
+    color: var(--color-paper);
+    font-size: 0.875rem;
+    font-weight: 700;
+    transition: background-color 160ms, border-color 160ms;
+  }
+  .note-hero__primary:hover { background: var(--color-ink-light); border-color: var(--color-ink-light); }
+  .note-hero__primary svg { width: 18px; height: 18px; }
+  .note-hero__secondary {
+    color: var(--color-ink-muted);
+    font-size: 0.875rem;
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+  .note-hero__secondary:hover { color: var(--color-ink); }
+  .note-hero__formats { margin: 1rem 0 0; color: var(--color-ink-muted); font-size: 0.75rem; }
+
+  .learning-route {
+    min-width: 0;
+    padding: 1.6rem 1.5rem 1.3rem;
+    border: 1px solid color-mix(in srgb, var(--color-gold) 28%, transparent);
+    border-top: 3px solid var(--color-gold);
+    border-radius: 3px 3px 12px 12px;
+    background: var(--color-paper-warm);
+  }
+  .learning-route__heading h2 { margin: 0; color: var(--color-ink); font-size: 1.1rem; font-weight: 700; }
+  .learning-route__heading p { margin: 0.3rem 0 1rem; color: var(--color-ink-muted); font-size: 0.8125rem; }
+  .learning-route__steps { margin: 0; padding: 0; list-style: none; }
+  .learning-route__steps li + li { border-top: 1px solid color-mix(in srgb, var(--color-gold) 16%, transparent); }
+  .learning-route__steps a {
+    display: grid;
+    grid-template-columns: 1.75rem minmax(0, 1fr) 1rem;
+    align-items: start;
+    gap: 0.75rem;
+    padding: 1rem 0;
+    color: var(--color-ink);
+  }
+  .learning-route__number {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 1px solid color-mix(in srgb, var(--color-gold) 35%, transparent);
+    border-radius: 50%;
+    color: var(--color-ink-muted);
+    font: 500 0.75rem/1 var(--font-mono);
+  }
+  .learning-route__label { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0.25rem 0.6rem; }
+  .learning-route__label strong { font-size: 0.875rem; font-weight: 700; }
+  .learning-route__label > span { color: var(--color-ink-muted); font-size: 0.6875rem; }
+  .learning-route__detail { display: block; margin-top: 0.2rem; color: var(--color-ink-muted); font-size: 0.75rem; line-height: 1.75; }
+  .learning-route__steps svg { width: 1rem; height: 1rem; margin-top: 0.35rem; color: var(--color-ink-muted); }
+  .learning-route__steps a:hover strong { text-decoration: underline; text-underline-offset: 4px; }
+  .learning-route__steps a:hover .learning-route__number { border-color: var(--color-gold); background: var(--color-gold-pale); color: var(--color-ink); }
+  .learning-route__note { margin: 0.2rem 0 0; color: var(--color-ink-muted); font-size: 0.75rem; }
+  .learning-route__note a { color: var(--color-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+
+  .note-hero__footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+    margin-top: 2.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid color-mix(in srgb, var(--color-gold) 23%, transparent);
+  }
+  .note-hero__author { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.75rem; color: var(--color-ink-muted); font-size: 0.75rem; }
+  .note-hero__name, .note-hero__author a { color: var(--color-ink); font-size: 0.8125rem; font-weight: 700; }
+  .note-hero__published { border-left: 1px solid color-mix(in srgb, var(--color-ink-muted) 25%, transparent); padding-left: 0.75rem; }
+  .note-hero__repo { display: inline-flex; align-items: center; gap: 0.35rem; color: var(--color-ink-muted); font-size: 0.75rem; }
+  .note-hero__repo svg { width: 16px; height: 16px; }
+  .note-hero__repo:hover { color: var(--color-ink); }
+
+  @media (max-width: 767px) {
+    .note-hero__main { grid-template-columns: minmax(0, 1fr); }
+    .learning-route { padding: 1.25rem; }
+  }
+</style>

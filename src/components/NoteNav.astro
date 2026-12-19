@@ -1,0 +1,26 @@
+---
+interface Props {
+  prev?: { id: string; title: string; order: number } | null;
+  next?: { id: string; title: string; order: number } | null;
+}
+
+const { prev, next } = Astro.props;
+const base = import.meta.env.BASE_URL;
+---
+
+{(prev || next) && (
+  <nav class="mt-20 pt-8 border-t border-gold-pale/60 flex justify-between gap-6">
+    {prev ? (
+      <a href={`${base}notes/${prev.id}/`} class="flex-1 group py-3 px-4 -mx-4 rounded-lg hover:bg-paper-warm transition-colors">
+        <span class="text-[11px] font-mono tracking-wider text-ink-muted/40 group-hover:text-gold transition-colors">上一篇</span>
+        <p class="text-sm font-medium font-sans mt-1 text-ink-muted group-hover:text-ink transition-colors leading-snug">{prev.title}</p>
+      </a>
+    ) : <div />}
+    {next ? (
+      <a href={`${base}notes/${next.id}/`} class="flex-1 text-right group py-3 px-4 -mx-4 rounded-lg hover:bg-paper-warm transition-colors">
+        <span class="text-[11px] font-mono tracking-wider text-ink-muted/40 group-hover:text-gold transition-colors">下一篇</span>
+        <p class="text-sm font-medium font-sans mt-1 text-ink-muted group-hover:text-ink transition-colors leading-snug">{next.title}</p>
+      </a>
+    ) : <div />}
+  </nav>
+)}

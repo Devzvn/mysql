@@ -1,0 +1,49 @@
+---
+---
+<button type="button" class="theme-toggle" aria-label="切换主题" data-theme-toggle>
+  <svg class="theme-toggle__icon theme-toggle__icon--sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="4"/>
+    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+  </svg>
+  <svg class="theme-toggle__icon theme-toggle__icon--moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+  </svg>
+</button>
+
+<style>
+  .theme-toggle {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 6px;
+    border: 1px solid var(--color-gold-pale);
+    background: transparent;
+    color: var(--color-ink-muted);
+    cursor: pointer;
+  }
+  .theme-toggle:hover { border-color: var(--color-gold); color: var(--color-gold); }
+  .theme-toggle__icon { width: 1.125rem; height: 1.125rem; }
+  .theme-toggle__icon--moon { position: absolute; opacity: 0; }
+  :global([data-theme="dark"]) .theme-toggle__icon--sun { opacity: 0; }
+  :global([data-theme="dark"]) .theme-toggle__icon--moon { opacity: 1; }
+</style>
+
+<script>
+  const STORAGE_KEY = 'theme:preference';
+
+  function apply(theme: string) {
+    document.documentElement.setAttribute('data-theme', theme);
+  }
+
+  document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const current = document.documentElement.getAttribute('data-theme') || 'light';
+      const next = current === 'light' ? 'dark' : 'light';
+      apply(next);
+      try { localStorage.setItem(STORAGE_KEY, next); } catch {}
+    });
+  });
+</script>

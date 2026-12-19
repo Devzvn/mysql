@@ -1,0 +1,274 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Prose from '../components/Prose.astro';
+import NoteNav from '../components/NoteNav.astro';
+import ContentsRail from '../components/ContentsRail.astro';
+import RepoNav from '../components/RepoNav.astro';
+import { sectionMeta, site } from '../site';
+
+interface Props {
+  title: string;
+  order: number;
+  section: string;
+  description: string;
+  noteId: string;
+  headings?: Array<{ depth: number; slug: string; text: string }>;
+  prev?: { id: string; title: string; order: number } | null;
+  next?: { id: string; title: string; order: number } | null;
+}
+
+const { title, order, section, description, noteId, headings = [], prev, next } = Astro.props;
+const meta = sectionMeta(section);
+const hasToc = headings.some((heading) => heading.depth === 2 || heading.depth === 3);
+const editUrl = site.githubRepo
+  ? `https://github.com/${site.githubRepo}/blob/main/src/content/notes/${noteId}.md`
+  : '';
+---
+
+<BaseLayout title={`${title} — ${site.name}`} description={description}>
+  <Header wide />
+  <div class="note-page">
+    <div class="note-tools">
+      <button type="button" data-panel-toggle aria-expanded="false" aria-controls="repo-nav">
+        <span class="inline-flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h10"/></svg>
+          仓库目录
+        </span>
+      </button>
+      {hasToc && (
+        <button type="button" data-panel-toggle aria-expanded="false" aria-controls="page-toc">
+          <span class="inline-flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h12M4 18h8"/></svg>
+            本页目录
+          </span>
+          <span class="note-tools__current" data-contents-current></span>
+        </button>
+      )}
+    </div>
+
+    <RepoNav currentId={noteId} />
+    <ContentsRail headings={headings} />
+
+    <article class="note-article">
+      <header class="mb-14">
+        <div class="flex items-center gap-3 mb-6">
+          <span class={`inline-block text-[10px] font-mono font-medium tracking-wider px-2.5 py-1 rounded ${meta.tagClass}`}>
+            {section}
+          </span>
+          <span class="text-xs text-ink-muted/40 font-mono">EP.{String(order).padStart(2, '0')}</span>
+        </div>
+        <h1 class="text-3xl md:text-4xl font-black font-sans tracking-tight leading-tight text-ink">
+          {title}
+        </h1>
+        <div class="mt-6 w-16 h-1 bg-gold rounded-full"></div>
+        {editUrl && (
+          <a href={editUrl} target="_blank" rel="noopener"
+            class="inline-flex items-center gap-1.5 mt-5 text-xs text-ink-muted/40 hover:text-ink-muted transition-colors font-mono">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+            在 GitHub 编辑此页
+          </a>
+        )}
+      </header>
+
+      <Prose>
+        <slot />
+      </Prose>
+
+      <NoteNav prev={prev} next={next} />
+    </article>
+  </div>
+  <Footer />
+</BaseLayout>
+
+<script>
+  const toggles = Array.from(document.querySelectorAll('[data-panel-toggle]'));
+  const closePanels = () => {
+    for (const toggle of toggles) {
+      const panel = document.getElementById(toggle.getAttribute('aria-controls') || '');
+      panel?.classList.remove('is-open');
+      toggle.setAttribute('aria-expanded', 'false');
+    }
+  };
+  for (const toggle of toggles) {
+    toggle.addEventListener('click', () => {
+      const panel = document.getElementById(toggle.getAttribute('aria-controls') || '');
+      const willOpen = !panel?.classList.contains('is-open');
+      closePanels();
+      if (willOpen && panel) {
+        panel.classList.add('is-open');
+        toggle.setAttribute('aria-expanded', 'true');
+      }
+    });
+  }
+  document.querySelectorAll('#repo-nav a, #page-toc a').forEach((link) => {
+    link.addEventListener('click', () => {
+      if (window.matchMedia('(min-width: 1280px)').matches) return;
+      closePanels();
+    });
+  });
+</script>
+
+<script>
+  import mermaid from 'mermaid';
+
+  const themeVariables = {
+    light: {
+      primaryColor: '#f5ead6',
+      primaryBorderColor: '#b8860b',
+      primaryTextColor: '#1a1a2e',
+      lineColor: '#4a4a5a',
+      textColor: '#1a1a2e',
+      mainBkg: '#f5ead6',
+      nodeBorder: '#b8860b',
+      clusterBkg: '#f5f0e8',
+      clusterBorder: '#d4a853',
+      edgeLabelBackground: '#faf8f5',
+      titleColor: '#1a1a2e',
+    },
+    dark: {
+      primaryColor: '#2a2518',
+      primaryBorderColor: '#c9a227',
+      primaryTextColor: '#c9c5bf',
+      lineColor: '#8a8678',
+      textColor: '#c9c5bf',
+      mainBkg: '#2a2518',
+      nodeBorder: '#c9a227',
+      clusterBkg: '#16162a',
+      clusterBorder: '#c9a227',
+      edgeLabelBackground: '#0f0f1a',
+      titleColor: '#c9c5bf',
+    },
+  };
+
+  const blocks = Array.from(document.querySelectorAll<HTMLElement>('.mermaid'));
+  blocks.forEach((block) => {
+    block.dataset.mermaidSource = block.textContent ?? '';
+  });
+
+  let rendering = false;
+  async function renderMermaid() {
+    if (!blocks.length || rendering) return;
+    rendering = true;
+    const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    mermaid.initialize({
+      startOnLoad: false,
+      theme: 'base',
+      securityLevel: 'loose',
+      fontFamily: '"Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif',
+      themeVariables: dark ? themeVariables.dark : themeVariables.light,
+    });
+    for (const block of blocks) {
+      block.removeAttribute('data-processed');
+      block.textContent = block.dataset.mermaidSource ?? '';
+    }
+    try {
+      await mermaid.run({ nodes: blocks });
+    } catch (error) {
+      console.error('[mermaid] 渲染失败:', error);
+    } finally {
+      rendering = false;
+    }
+  }
+
+  renderMermaid();
+  new MutationObserver(() => renderMermaid()).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-theme'],
+  });
+</script>
+
+<style>
+  .note-page {
+    max-width: 96rem;
+    margin-inline: auto;
+    padding: 0 1.5rem 1rem;
+  }
+  .note-article {
+    min-width: 0;
+    padding-top: 2.25rem;
+  }
+  .note-tools {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    display: flex;
+    margin: 0 -1.5rem;
+    background: var(--color-paper);
+    border-bottom: 1px solid var(--color-gold-pale);
+  }
+  .note-tools button {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-width: 0;
+    padding: 0.8rem 1.25rem;
+    color: var(--color-ink);
+    background: transparent;
+    border: 0;
+    font: 500 14px/1.3 var(--font-sans);
+    cursor: pointer;
+  }
+  .note-tools button + button { border-left: 1px solid var(--color-gold-pale); }
+  .note-tools__current {
+    overflow: hidden;
+    color: color-mix(in srgb, var(--color-ink-muted) 70%, transparent);
+    font-size: 12px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  :global(.repo-nav),
+  :global(.page-toc) { display: none; }
+  :global(.repo-nav.is-open),
+  :global(.page-toc.is-open) {
+    display: block;
+    max-height: 60vh;
+    margin: 0 -1.5rem;
+    padding: 0.85rem 1.5rem 1rem;
+    overflow-y: auto;
+    background: var(--color-paper);
+    border-bottom: 1px solid var(--color-gold-pale);
+  }
+
+  @media (min-width: 1280px) {
+    .note-tools { display: none; }
+    .note-page {
+      display: grid;
+      grid-template-columns: 13.75rem minmax(0, 56rem) 12rem;
+      grid-template-areas: "repo article toc";
+      column-gap: 5rem;
+      align-items: start;
+      justify-content: space-between;
+      padding-top: 3.5rem;
+    }
+    .note-page:not(:has(:global(.page-toc))) {
+      grid-template-columns: 13.75rem minmax(0, 56rem);
+      grid-template-areas: "repo article";
+    }
+    .note-article {
+      grid-area: article;
+      padding-top: 0;
+    }
+    :global(.repo-nav),
+    :global(.page-toc),
+    :global(.repo-nav.is-open),
+    :global(.page-toc.is-open) {
+      display: block;
+      position: sticky;
+      top: 1.5rem;
+      max-height: calc(100vh - 3rem);
+      margin: 0;
+      padding: 0.15rem 0.35rem 0 0;
+      overflow: auto;
+      background: transparent;
+      border: 0;
+      scrollbar-width: thin;
+      scrollbar-color: var(--color-gold-pale) transparent;
+    }
+    :global(.repo-nav) { grid-area: repo; }
+    :global(.page-toc) { grid-area: toc; }
+  }
+</style>

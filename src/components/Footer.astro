@@ -1,0 +1,24 @@
+---
+import { site } from '../site';
+
+const base = import.meta.env.BASE_URL;
+---
+
+<footer class="border-t border-gold-pale/60 mt-24">
+  <div class="max-w-5xl mx-auto px-6 py-8">
+    <div class="flex flex-col items-center gap-4 text-center">
+      <div class="flex items-center gap-2">
+        <img src={`${base}imgs/logo.svg`} alt="" width="24" height="24" class="w-6 h-6 shrink-0" />
+        <span class="text-sm font-medium text-ink-muted/70">{site.name}</span>
+      </div>
+      <div class="flex items-center gap-3 text-xs text-ink-muted/50">
+        {site.githubUrl && (
+          <a href={site.githubUrl} target="_blank" rel="noopener" class="inline-flex items-center gap-1 hover:text-ink-muted transition-colors">GitHub</a>
+        )}
+        <span class="text-gold/20">|</span>
+        <a href={site.styleSourceUrl} target="_blank" rel="noopener" class="hover:text-ink-muted transition-colors">样式来源</a>
+      </div>
+      <p class="text-[11px] text-ink-muted/30">&copy; {site.year} {site.author} · 页面样式改编自 {site.styleSourceName}</p>
+    </div>
+  </div>
+</footer>

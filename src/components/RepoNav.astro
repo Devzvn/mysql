@@ -1,0 +1,123 @@
+---
+import { getCollection } from 'astro:content';
+import { sections } from '../site';
+
+interface Props {
+  currentId: string;
+}
+
+const { currentId } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const notes = (await getCollection('notes')).sort((a, b) => a.data.order - b.data.order);
+const grouped = sections
+  .map((section) => ({
+    section,
+    notes: notes.filter((note) => note.data.section === section.title),
+  }))
+  .filter((group) => group.notes.length > 0);
+---
+
+<nav id="repo-nav" class="repo-nav" aria-labelledby="repo-nav-label">
+  <p id="repo-nav-label" class="rail-kicker">仓库目录</p>
+  {grouped.map(({ section, notes: items }) => (
+    <section class="repo-group">
+      <h2 class="repo-section"><span>{section.num}</span>{section.title}</h2>
+      <ul>
+        {items.map((note) => {
+          const current = note.id === currentId;
+          const label = String(note.data.order).padStart(2, '0');
+          return note.data.published ? (
+            <li>
+              <a
+                href={`${base}notes/${note.id}/`}
+                class:list={['repo-link', current && 'is-current']}
+                aria-current={current ? 'page' : undefined}
+              >
+                <span class="repo-order">{label}</span>
+                <span class="repo-title">{note.data.title}</span>
+              </a>
+            </li>
+          ) : (
+            <li>
+              <span class="repo-link is-pending">
+                <span class="repo-order">{label}</span>
+                <span class="repo-title">{note.data.title}</span>
+                <span class="repo-pending">即将发布</span>
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  ))}
+</nav>
+
+<script>
+  const nav = document.getElementById('repo-nav');
+  const current = nav?.querySelector('.is-current');
+  if (nav && current) {
+    const navRect = nav.getBoundingClientRect();
+    const linkRect = current.getBoundingClientRect();
+    if (linkRect.top < navRect.top || linkRect.bottom > navRect.bottom) {
+      nav.scrollTop += linkRect.top - navRect.top - nav.clientHeight / 2;
+    }
+  }
+</script>
+
+<style>
+  .rail-kicker {
+    margin: 0 0 0.9rem;
+    color: color-mix(in srgb, var(--color-ink-muted) 55%, transparent);
+    font: 500 10px/1 var(--font-mono);
+    letter-spacing: 0.16em;
+  }
+  .repo-group + .repo-group { margin-top: 1.15rem; }
+  .repo-section {
+    display: flex;
+    align-items: baseline;
+    gap: 0.45rem;
+    margin: 0 0 0.35rem;
+    color: var(--color-gold);
+    font: 700 12px/1.3 var(--font-sans);
+    letter-spacing: 0.04em;
+  }
+  .repo-section span {
+    font-family: Georgia, serif;
+    font-size: 13px;
+    font-weight: 500;
+    opacity: 0.75;
+  }
+  .repo-group ul { margin: 0; padding: 0; list-style: none; }
+  .repo-link {
+    display: grid;
+    grid-template-columns: 1.6rem minmax(0, 1fr);
+    column-gap: 0.35rem;
+    align-items: start;
+    padding: 0.38rem 0 0.38rem 0.55rem;
+    border-left: 2px solid transparent;
+    color: color-mix(in srgb, var(--color-ink-muted) 90%, transparent);
+    font-size: 13px;
+    line-height: 1.45;
+    text-decoration: none;
+  }
+  a.repo-link:hover { color: var(--color-ink); }
+  .repo-link.is-current {
+    color: var(--color-ink);
+    border-left-color: var(--color-gold);
+    font-weight: 700;
+  }
+  .repo-link.is-pending { color: color-mix(in srgb, var(--color-ink-muted) 48%, transparent); }
+  .repo-order {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1.7;
+    color: color-mix(in srgb, var(--color-ink-muted) 50%, transparent);
+  }
+  .repo-title { min-width: 0; }
+  .repo-pending {
+    grid-column: 2;
+    margin-top: 0.1rem;
+    font-size: 11px;
+    line-height: 1.3;
+  }
+</style>

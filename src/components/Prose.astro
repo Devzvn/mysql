@@ -1,0 +1,53 @@
+---
+---
+
+<div class="
+  prose prose-lg
+  prose-headings:font-sans prose-headings:tracking-tight
+  prose-p:leading-[2] prose-p:mb-6 prose-p:text-ink/85
+  prose-strong:text-ink prose-strong:font-bold
+  prose-blockquote:border-l-4 prose-blockquote:border-gold prose-blockquote:bg-gold-pale/40 prose-blockquote:py-3 prose-blockquote:px-6 prose-blockquote:rounded-r-lg prose-blockquote:not-italic prose-blockquote:text-ink/75
+  [&_blockquote_p]:leading-[1.75] [&_blockquote_p]:mt-0 [&_blockquote_p]:mb-3 [&_blockquote_p:last-child]:mb-0
+  [&_blockquote_p:first-of-type]:before:content-none [&_blockquote_p:last-of-type]:after:content-none
+  prose-table:w-full prose-table:text-sm
+  [&_table]:border-separate [&_table]:border-spacing-0 [&_table]:overflow-hidden [&_table]:rounded-xl [&_table]:border [&_table]:border-gold-pale/60
+  [&_thead_th]:bg-gold-pale/60 [&_thead_th]:px-4 [&_thead_th]:py-3 [&_thead_th]:border-b [&_thead_th]:border-gold-pale/70
+  [&_tbody_td]:px-4 [&_tbody_td]:py-3 [&_tbody_td]:border-t [&_tbody_td]:border-gold-pale/50
+  [&_tbody_tr:first-child_td]:border-t-0
+  prose-a:text-accent prose-a:no-underline prose-a:font-medium hover:prose-a:underline
+  max-w-none
+  [&_pre]:rounded-xl [&_pre]:shadow-md [&_pre]:bg-[#1a1a2e] [&_pre]:border [&_pre]:border-gold-pale/60
+  [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_pre_code]:text-sm [&_pre_code]:text-gray-200 [&_pre_code]:leading-relaxed [&_pre_code]:before:content-none [&_pre_code]:after:content-none
+  [&_code]:before:content-none [&_code]:after:content-none [&_code]:bg-gold-pale/50 [&_code]:text-ink [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded [&_code]:text-sm [&_code]:font-mono
+  [&_li]:leading-relaxed [&_li]:mb-1
+">
+  <slot />
+</div>
+
+<style>
+  .prose blockquote { background: rgba(245, 234, 214, 0.4); }
+
+  :global([data-theme="dark"]) .prose {
+    --tw-prose-body: var(--color-ink);
+    --tw-prose-headings: var(--color-ink);
+    --tw-prose-links: var(--color-accent);
+    --tw-prose-bold: var(--color-ink);
+    --tw-prose-quotes: var(--color-ink-muted);
+  }
+  :global([data-theme="dark"]) .prose p,
+  :global([data-theme="dark"]) .prose li,
+  :global([data-theme="dark"]) .prose h2,
+  :global([data-theme="dark"]) .prose h3,
+  :global([data-theme="dark"]) .prose strong,
+  :global([data-theme="dark"]) .prose td,
+  :global([data-theme="dark"]) .prose th {
+    color: var(--color-ink);
+  }
+  :global([data-theme="dark"]) .prose blockquote p { color: var(--color-ink-muted); }
+  :global([data-theme="dark"]) .prose pre { background: #1a1a2a; border-color: var(--color-gold-pale); }
+  :global([data-theme="dark"]) .prose code:not(pre code) {
+    background: rgba(58, 53, 40, 0.8) !important;
+    color: #e8c47a !important;
+  }
+  :global([data-theme="dark"]) .prose a { color: var(--color-accent); }
+</style>
