@@ -30,21 +30,28 @@ MySQL 的类型大致分这些类：整数（TINYINT/INT/BIGINT 等）、浮点�
 
 原稿花篇幅讲 `INT(M)` 的显示宽度、`ZEROFILL` 补零。这些在 **8.0.17 起已废弃**，8.4 里整数类型不再显示宽度。本机两版对照：
 
+```sql
+CREATE TABLE t_int(x INT, y INT UNSIGNED);
+DESC t_int;
+```
+
+MySQL 8.4.13：
+
 <div class="run-result">
 <p>运行结果</p>
-<pre><code>-- MySQL 8.4.13
-mysql&gt; CREATE TABLE t_int(x INT, y INT UNSIGNED);
-mysql&gt; DESC t_int;
-+-------+----------+------+-----+---------+-------+
+<pre><code>+-------+----------+------+-----+---------+-------+
 | Field | Type     | Null | Key | Default | Extra |
 +-------+----------+------+-----+---------+-------+
 | x     | int      | YES  |     | NULL    |       |
 | y     | int unsigned | YES |   | NULL    |       |
-+-------+----------+------+-----+---------+-------+
++-------+----------+------+-----+---------+-------+</code></pre>
+</div>
 
--- MySQL 5.7.44
-mysql&gt; DESC t_int;
-+-------+--------------+------+-----+---------+-------+
+MySQL 5.7.44：
+
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>+-------+--------------+------+-----+---------+-------+
 | x     | int(11)      | YES  |     | NULL    |       |
 | y     | int(10) unsigned | YES |   | NULL    |       |
 +-------+--------------+------+-----+---------+-------+</code></pre>
@@ -64,12 +71,15 @@ mysql&gt; DESC t_int;
 
 FLOAT（4 字节，单精度）、DOUBLE（8 字节，双精度）用二进制存储，像 `9.625`（二进制 1001.101）能精确表示，但 `9.624` 这类尾数不是 0 或 5 的数只能近似。误差会累积。本机实测：
 
+```sql
+CREATE TABLE t_float(f1 DOUBLE, d1 DECIMAL(10,2));
+INSERT INTO t_float VALUES(0.47,0.47),(0.44,0.44),(0.19,0.19);
+SELECT SUM(f1) AS sum_double, SUM(d1) AS sum_decimal FROM t_float;
+```
+
 <div class="run-result">
 <p>运行结果</p>
-<pre><code>mysql&gt; CREATE TABLE t_float(f1 DOUBLE, d1 DECIMAL(10,2));
-mysql&gt; INSERT INTO t_float VALUES(0.47,0.47),(0.44,0.44),(0.19,0.19);
-mysql&gt; SELECT SUM(f1) AS sum_double, SUM(d1) AS sum_decimal FROM t_float;
-+--------------------+-------------+
+<pre><code>+--------------------+-------------+
 | sum_double         | sum_decimal |
 +--------------------+-------------+
 | 1.0999999999999999 | 1.10        |

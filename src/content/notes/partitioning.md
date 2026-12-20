@@ -34,9 +34,8 @@ MySQL 支持 Range、List、Hash、Key 四种，其中 Range 最常用。
 
 基于连续区间分配分区，用 `VALUES LESS THAN` 定义上界。本机 8.4.13 实测建一张按年龄分区的表：
 
-<div class="run-result">
-<p>运行结果 · MySQL 8.4.13</p>
-<pre><code>CREATE TABLE t_range(
+```sql
+CREATE TABLE t_range(
   id INT NOT NULL, name VARCHAR(30), age INT,
   PRIMARY KEY(id, age)
 ) ENGINE=InnoDB
@@ -45,8 +44,8 @@ PARTITION BY RANGE(age)(
   PARTITION p2 VALUES LESS THAN(40),
   PARTITION p3 VALUES LESS THAN(60),
   PARTITION p4 VALUES LESS THAN MAXVALUE
-);</code></pre>
-</div>
+);
+```
 
 注意主键里必须包含分区键 `age`——这是 InnoDB 分区表的硬性要求（所有唯一键都必须包含分区列），否则建表报错。原稿示例 `PRIMARY KEY(id, age)` 是对的，这里保持了这一点。
 
@@ -97,16 +96,24 @@ CREATE TABLE t_key(
 
 分区表最重要的性能特征是**分区裁剪（Partition Pruning）**：查询条件带上分区键时，优化器只扫描匹配的分区。本机实测插入四行后看 `EXPLAIN`：
 
-<div class="run-result">
-<p>运行结果 · MySQL 8.4.13</p>
-<pre><code>INSERT INTO t_range VALUES(1,'a',15),(2,'b',30),(3,'c',45),(4,'d',70);
-
+```sql
+INSERT INTO t_range VALUES(1,'a',15),(2,'b',30),(3,'c',45),(4,'d',70);
 EXPLAIN SELECT * FROM t_range WHERE age=30;
-id	select_type	table	partitions	type	rows	Extra
-1	SIMPLE	t_range	p2	ALL	1	Using where
+```
 
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>id	select_type	table	partitions	type	rows	Extra
+1	SIMPLE	t_range	p2	ALL	1	Using where</code></pre>
+</div>
+
+```sql
 EXPLAIN SELECT * FROM t_range WHERE name='b';
-id	select_type	table	partitions	type	rows	Extra
+```
+
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>id	select_type	table	partitions	type	rows	Extra
 1	SIMPLE	t_range	p1,p2,p3,p4	ALL	4	Using where</code></pre>
 </div>
 

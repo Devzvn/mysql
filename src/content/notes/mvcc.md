@@ -224,19 +224,21 @@ Read View 记录活跃事务 1、3，`up_limit_id`=1，`low_limit_id`=5（4+1）
 
 RR 级别（会话 A 两次快照读）：
 
-```text
-A-1 first read   1000.00
-   <- 会话B在此提交 money=500
-A-2 second read  1000.00    <- 仍是旧值，可重复读
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>A-1 first read   1000.00
+   &lt;- 会话B在此提交 money=500
+A-2 second read  1000.00    &lt;- 仍是旧值，可重复读</code></pre>
+</div>
 
 RC 级别（同样的时序）：
 
-```text
-A-1 first read   1000.00
-   <- 会话B在此提交 money=500
-A-2 second read   500.00    <- 看到新提交的值
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>A-1 first read   1000.00
+   &lt;- 会话B在此提交 money=500
+A-2 second read   500.00    &lt;- 看到新提交的值</code></pre>
+</div>
 
 这组输出直观印证了 Read View 生成时机的差别。
 
@@ -244,11 +246,12 @@ A-2 second read   500.00    <- 看到新提交的值
 
 同一个 RR 事务里，先普通 `SELECT`（快照读），B 提交后，再用 `FOR UPDATE`（当前读）：
 
-```text
-A snapshot                    1000.00
-   <- 会话B提交 money=700
-A current read FOR UPDATE     700.00    <- 当前读看到最新值
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>A snapshot                    1000.00
+   &lt;- 会话B提交 money=700
+A current read FOR UPDATE     700.00    &lt;- 当前读看到最新值</code></pre>
+</div>
 
 同一个事务里两次读结果不同，不是异常——因为快照读和当前读是两套机制。写业务逻辑时如果混用，要清楚每一行读走的是哪条路径。
 

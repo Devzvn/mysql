@@ -51,8 +51,9 @@ InnoDB 用**回滚段（rollback segment）**管理 undo log。每个回滚段�
 
 ```sql
 SHOW VARIABLES LIKE 'innodb_rollback_segments';
--- 8.4.13 与 5.7.44 均为 128
 ```
+
+8.4.13 与 5.7.44 查到的值都是 `128`。
 
 > 原稿提到的 `innodb_undo_logs` 参数在 **MySQL 8.0.2 已被移除**，8.4 上执行会报未知变量；不要再按旧资料用它。
 
@@ -71,11 +72,11 @@ SHOW VARIABLES LIKE 'innodb_rollback_segments';
 
 ```sql
 SHOW VARIABLES LIKE 'innodb_undo%';
--- 8.4.13: innodb_undo_tablespaces = 2, innodb_undo_directory = .\,
---          innodb_undo_log_truncate = ON,  innodb_max_undo_log_size = 1 GB
--- 5.7.44: innodb_undo_tablespaces = 0, innodb_undo_directory = .\,
---          innodb_undo_log_truncate = OFF, innodb_max_undo_log_size = 1 GB
 ```
+
+MySQL 8.4.13：`innodb_undo_tablespaces = 2`，`innodb_undo_directory = .\`，`innodb_undo_log_truncate = ON`，`innodb_max_undo_log_size = 1 GB`。
+
+MySQL 5.7.44：`innodb_undo_tablespaces = 0`，`innodb_undo_directory = .\`，`innodb_undo_log_truncate = OFF`，`innodb_max_undo_log_size = 1 GB`。
 
 8.4 默认拆出两个独立 undo 表空间，磁盘上是 `undo_001`、`undo_002` 两个文件（本机各 16 MB），且默认开启自动截断；5.7 默认还是 0（放在共享表空间）、自动截断关闭。这是两版在 undo 管理上的重要差别。
 

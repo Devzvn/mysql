@@ -38,7 +38,7 @@ SHOW GRANTS FOR 'app'@'192.168.1.%';
 本机实测，5.7 的默认插件是 `mysql_native_password`：
 
 <div class="run-result">
-<p>运行结果（MySQL 5.7.44，端口 3308）</p>
+<p>运行结果</p>
 <pre><code>Variable_name                 Value
 default_authentication_plugin  mysql_native_password</code></pre>
 </div>
@@ -46,7 +46,7 @@ default_authentication_plugin  mysql_native_password</code></pre>
 而 8.4 中 `default_authentication_plugin` 这个变量**已经被移除**——查询它没有任何输出。取而代之的是 `authentication_policy`：
 
 <div class="run-result">
-<p>运行结果（MySQL 8.4.13，端口 3307）</p>
+<p>运行结果</p>
 <pre><code>Variable_name           Value
 authentication_policy  *,,</code></pre>
 </div>
@@ -54,7 +54,7 @@ authentication_policy  *,,</code></pre>
 8.4 的默认认证插件是 `caching_sha2_password`。本机 `mysql.user` 里所有内置账号都用这个插件：
 
 <div class="run-result">
-<p>运行结果（MySQL 8.4.13，端口 3307）</p>
+<p>运行结果</p>
 <pre><code>user              host        plugin
 mysql.infoschema  localhost   caching_sha2_password
 mysql.session     localhost   caching_sha2_password
@@ -85,7 +85,7 @@ SET DEFAULT ROLE 'app_readonly' TO 'alice'@'localhost';
 查看用户的授权：
 
 <div class="run-result">
-<p>运行结果（MySQL 8.4.13，端口 3307）</p>
+<p>运行结果</p>
 <pre><code>Grants for alice@localhost
 GRANT USAGE ON *.* TO `alice`@`localhost`
 GRANT `app_readonly`@`%` TO `alice`@`localhost`</code></pre>
@@ -97,7 +97,7 @@ GRANT `app_readonly`@`%` TO `alice`@`localhost`</code></pre>
 - `activate_all_roles_on_login` 控制是否激活用户被授予的所有角色，默认是 `OFF`，即只激活默认角色。本机实测：
 
 <div class="run-result">
-<p>运行结果（MySQL 8.4.13，端口 3307）</p>
+<p>运行结果</p>
 <pre><code>Variable_name                  Value
 activate_all_roles_on_login    OFF
 mandatory_roles</code></pre>
@@ -105,12 +105,15 @@ mandatory_roles</code></pre>
 
 验证角色权限是否真的生效——用 alice 登录后读取成功、写入被拒：
 
+```sql
+SELECT COUNT(*) AS can_read FROM notes_bak.t_order;
+INSERT INTO notes_bak.t_order(user_id,amount) VALUES(9,9.9);
+```
+
 <div class="run-result">
-<p>运行结果（MySQL 8.4.13，端口 3307）</p>
-<pre><code>mysql&gt; SELECT COUNT(*) AS can_read FROM notes_bak.t_order;
-can_read
+<p>运行结果</p>
+<pre><code>can_read
 5
-mysql&gt; INSERT INTO notes_bak.t_order(user_id,amount) VALUES(9,9.9);
 ERROR 1142 (42000): INSERT command denied to user 'alice'@'localhost' for table 't_order'</code></pre>
 </div>
 

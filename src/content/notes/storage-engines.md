@@ -21,7 +21,7 @@ MySQL 的分层架构自顶向下大致是：网络连接层 → 服务层（连
 本机 8.4.13 的输出：
 
 <div class="run-result">
-<p>运行结果 · MySQL 8.4.13</p>
+<p>运行结果</p>
 <pre><code>Engine	Support	Comment	Transactions	XA	Savepoints
 MEMORY	YES	Hash based, stored in memory, useful for temporary tables	NO	NO	NO
 MRG_MYISAM	YES	Collection of identical MyISAM tables	NO	NO	NO
@@ -36,15 +36,21 @@ ARCHIVE	YES	Archive storage engine	NO	NO	NO
 ndbcluster	NO	Clustered, fault-tolerant tables	NULL	NULL	NULL</code></pre>
 </div>
 
-`Support` 为 `DEFAULT` 的是 InnoDB；`Transactions` 一列只有 InnoDB 是 `YES`。`FEDERATED` 显示 `NO`，说明它默认未启用。5.5 之前 MySQL 默认引擎是 MyISAM，从 5.5 起改为 InnoDB，本机 8.4 与 5.7 的默认引擎都是 InnoDB：
+`Support` 为 `DEFAULT` 的是 InnoDB；`Transactions` 一列只有 InnoDB 是 `YES`。`FEDERATED` 显示 `NO`，说明它默认未启用。5.5 之前 MySQL 默认引擎是 MyISAM，从 5.5 起改为 InnoDB，本机 8.4 与 5.7 的默认引擎都是 InnoDB。
+
+MySQL 8.4.13：
 
 <div class="run-result">
-<p>运行结果 · 8.4 与 5.7 对比</p>
-<pre><code>-- 8.4.13
-default_engine
-InnoDB
--- 5.7.44
-default_engine
+<p>运行结果</p>
+<pre><code>default_engine
+InnoDB</code></pre>
+</div>
+
+MySQL 5.7.44：
+
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>default_engine
 InnoDB</code></pre>
 </div>
 
@@ -78,12 +84,15 @@ Memory 用内存作为逻辑介质，响应速度极快，但 `mysqld` 崩溃时
 
 CSV 引擎把数据以逗号分隔的文本存储，适合做数据交换的中间表。由于文件格式限制，所有列必须显式指定 `NOT NULL`，且不支持索引和分区。本机实测建一张 CSV 表并插入两行：
 
-<div class="run-result">
-<p>运行结果 · MySQL 8.4.13</p>
-<pre><code>CREATE TABLE t_csv(i INT NOT NULL, c CHAR(10) NOT NULL) ENGINE=CSV;
+```sql
+CREATE TABLE t_csv(i INT NOT NULL, c CHAR(10) NOT NULL) ENGINE=CSV;
 INSERT INTO t_csv VALUES(1,'one'),(2,'two');
 SELECT * FROM t_csv;
-i	c
+```
+
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>i	c
 1	one
 2	two</code></pre>
 </div>

@@ -72,16 +72,19 @@ published: false
 
 CHAR_LENGTH 和 LENGTH 的区别在 utf8mb4 下很明显，本机实测：
 
+```sql
+SELECT CHAR_LENGTH('Hello'), LENGTH('你好');
+SELECT CONCAT('Hello',',','dawn'), CONCAT_WS('-','a','b','c');
+```
+
 <div class="run-result">
 <p>运行结果</p>
-<pre><code>mysql&gt; SELECT CHAR_LENGTH('Hello'), LENGTH('你好');
-+----------------------+---------------+
+<pre><code>+----------------------+---------------+
 | CHAR_LENGTH('Hello') | LENGTH('你好') |
 +----------------------+---------------+
 |                    5 |             6 |   ← utf8mb4 下每个汉字 3 字节
 +----------------------+---------------+
 
-mysql&gt; SELECT CONCAT('Hello',',','dawn'), CONCAT_WS('-','a','b','c');
 +-----------------------+--------------------------+
 | CONCAT('Hello',',','dawn') | CONCAT_WS('-','a','b','c') |
 +-----------------------+--------------------------+
@@ -143,10 +146,13 @@ mysql&gt; SELECT CONCAT('Hello',',','dawn'), CONCAT_WS('-','a','b','c');
 
 本机实测：
 
+```sql
+SELECT DATE_FORMAT('2026-12-18','%Y/%m/%d'), DATEDIFF('2026-12-18','2026-01-01');
+```
+
 <div class="run-result">
 <p>运行结果</p>
-<pre><code>mysql&gt; SELECT DATE_FORMAT('2026-12-18','%Y/%m/%d'), DATEDIFF('2026-12-18','2026-01-01');
-+----------------------------------+------------------------------------+
+<pre><code>+----------------------------------+------------------------------------+
 | DATE_FORMAT('2026-12-18','%Y/%m/%d') | DATEDIFF('2026-12-18','2026-01-01') |
 +----------------------------------+------------------------------------+
 | 2026/12/18                       |                                351 |
@@ -181,17 +187,21 @@ mysql&gt; SELECT CONCAT('Hello',',','dawn'), CONCAT_WS('-','a','b','c');
 
 **PASSWORD()、ENCODE()、DECODE() 在 8.0 已移除**，8.4 上调用报 1064 语法错误。本机实测：
 
+```sql
+SELECT PASSWORD('x');
+SELECT MD5('123456');
+```
+
 <div class="run-result">
 <p>运行结果</p>
-<pre><code>mysql&gt; SELECT PASSWORD('x');
-ERROR 1064 (42000) at line 1: You have an error in your SQL syntax; ...
--- PASSWORD/ENCODE/DECODE 在 8.0+ 已移除，用 MD5/SHA2/AES_* 替代
+<pre><code>ERROR 1064 (42000) at line 1: You have an error in your SQL syntax; ...
 
-mysql&gt; SELECT MD5('123456');
 +----------------------------------+
 | e10adc3949ba59abbe56e057f20f883e |
 +----------------------------------+</code></pre>
 </div>
+
+PASSWORD、ENCODE、DECODE 在 8.0+ 已移除，替代方案是 MD5、SHA2、AES_*。
 
 注意：**MD5/SHA 是哈希不是加密**（不可逆），适合校验和、密码摘要（密码要加盐并用专门算法如 bcrypt，别直接用 MD5）；需要可逆加密用 AES_ENCRYPT/AES_DECRYPT。
 

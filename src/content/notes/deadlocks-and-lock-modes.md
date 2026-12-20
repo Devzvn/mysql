@@ -66,8 +66,9 @@ SHOW ENGINE INNODB STATUS\G
 
 `LATEST DETECTED DEADLOCK` 段落记录最近一次死锁现场。本机 8.4.13 实测（两个事务交叉更新 t_student 的 id=1 和 id=3），日志片段：
 
-```text
-LATEST DETECTED DEADLOCK
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>LATEST DETECTED DEADLOCK
 ------------------------
 2026-12-17 22:45:41 0x6c94
 *** (1) TRANSACTION:
@@ -78,13 +79,13 @@ UPDATE t_student SET extra='c' WHERE id=3
 *** (1) HOLDS THE LOCK(S):
 RECORD LOCKS space id 12 page no 4 index PRIMARY of table `mysql_lock_notes`.`t_student`
   trx id 1876 lock_mode X locks rec but not gap
-Record lock, heap no 7 ... 0: len 4; hex 80000001; asc     ;;   <- 持有 id=1 的 X 记录锁
+Record lock, heap no 7 ... 0: len 4; hex 80000001; asc     ;;   &lt;- 持有 id=1 的 X 记录锁
 
 *** (1) WAITING FOR THIS LOCK TO BE GRANTED:
 RECORD LOCKS space id 12 page no 4 index PRIMARY of table `mysql_lock_notes`.`t_student`
   trx id 1876 lock_mode X locks rec but not gap waiting
-Record lock, heap no 8 ... 0: len 4; hex 80000003; asc     ;;   <- 等待 id=3 的 X 记录锁
-```
+Record lock, heap no 8 ... 0: len 4; hex 80000003; asc     ;;   &lt;- 等待 id=3 的 X 记录锁</code></pre>
+</div>
 
 读这类日志的方法是：先找每个事务的 `HOLDS THE LOCK(S)`（持有什么）和 `WAITING FOR THIS LOCK TO BE GRANTED`（在等什么），画出"谁等谁"，找到环；再看最后一行 `WE ROLL BACK TRANSACTION (n)`，知道 InnoDB 牺牲了谁。上面的片段里，事务 1876 持有 id=1、等待 id=3，另一半日志会是持有 id=3、等待 id=1——典型的环。
 
@@ -105,16 +106,20 @@ SHOW STATUS LIKE 'innodb_row_lock%';
 - **5.7**：查 `information_schema.INNODB_TRX`、`INNODB_LOCKS`、`INNODB_LOCK_WAITS`。但 `INNODB_LOCKS` 只能看到阻塞别人的锁，未阻塞的锁看不到。
 - **8.0+**：三张旧表移除，改用 `performance_schema.data_locks`、`data_lock_waits`，能看到事务**持有**和**等待**的所有锁。
 
-本机 5.7.44 实测：两个事务争用 id=8 时：
+本机 5.7.44 实测：两个事务争用 id=8 时，`INNODB_LOCKS` 里能看到两行 X RECORD 锁：
 
-```text
--- INNODB_LOCKS（两行 X RECORD 锁）
-lock_id: 1852:35:3:4   lock_trx_id: 1852  lock_mode: X  lock_type: RECORD  lock_data: 8
-lock_id: 1851:35:3:4   lock_trx_id: 1851  lock_mode: X  lock_type: RECORD  lock_data: 8
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>lock_id: 1852:35:3:4   lock_trx_id: 1852  lock_mode: X  lock_type: RECORD  lock_data: 8
+lock_id: 1851:35:3:4   lock_trx_id: 1851  lock_mode: X  lock_type: RECORD  lock_data: 8</code></pre>
+</div>
 
--- INNODB_LOCK_WAITS
-requesting_trx_id: 1852   blocking_trx_id: 1851
-```
+`INNODB_LOCK_WAITS`：
+
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>requesting_trx_id: 1852   blocking_trx_id: 1851</code></pre>
+</div>
 
 ![INNODB_TRX 查询](/imgs/mysql/deadlocks-and-lock-modes/image-20241210233010060.png)
 

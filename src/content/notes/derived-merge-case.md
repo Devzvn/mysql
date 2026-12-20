@@ -39,10 +39,11 @@ GROUP BY course_name;
 
 SQL 标准不允许 SELECT 中出现既没聚合、也没在 GROUP BY 里的 `stu_name`。MySQL 5.7.5 之后默认开启 `ONLY_FULL_GROUP_BY`，本机 8.4.13 与 5.7.44 都会直接报错：
 
-```text
-ERROR 1055 (42000): Expression #1 of SELECT list is not in GROUP BY clause
-and contains nonaggregated column 'mysql_notes.tb_score.stu_name' ...
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>ERROR 1055 (42000): Expression #1 of SELECT list is not in GROUP BY clause
+and contains nonaggregated column 'mysql_notes.tb_score.stu_name' ...</code></pre>
+</div>
 
 原稿里的错结果来自关闭严格模式的旧环境。为了复现历史现场，先看放宽 `sql_mode` 后会怎样：
 
@@ -53,12 +54,13 @@ SELECT stu_name, course_name, MAX(score) FROM tb_score GROUP BY course_name;
 
 本机 5.7.44：
 
-```text
-stu_name  course_name  MAX(score)
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>stu_name  course_name  MAX(score)
 张三      数学          97
 李四      英语          100
-李四      语文          98
-```
+李四      语文          98</code></pre>
+</div>
 
 数学最高分是 97，属于李四，但姓名显示张三。`MAX(score)` 取到了组内的最大值，`stu_name` 却来自组内的任意一行。这是不确定结果，不能作为业务逻辑依据。
 
@@ -78,19 +80,21 @@ GROUP BY t.course_name;
 
 在放宽 `sql_mode` 的本机 5.7.44 上结果仍是错的：
 
-```text
-stu_name  course_name  MAX(t.score)
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>stu_name  course_name  MAX(t.score)
 张三      数学          97
 李四      英语          100
-李四      语文          98
-```
+李四      语文          98</code></pre>
+</div>
 
 看计划：
 
-```text
-id  select_type  table      type  possible_keys  key  rows  Extra
-1   SIMPLE       tb_score   ALL   NULL           NULL 6     Using temporary; Using filesort
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>id  select_type  table      type  possible_keys  key  rows  Extra
+1   SIMPLE       tb_score   ALL   NULL           NULL 6     Using temporary; Using filesort</code></pre>
+</div>
 
 计划里没有 `<derived2>`，说明派生表没有物化，而是被合并到了外层查询。
 
@@ -125,20 +129,22 @@ SET SESSION optimizer_switch='derived_merge=off';
 
 5.7.44 的计划出现物化派生表：
 
-```text
-id  select_type  table       type  possible_keys  key  rows  Extra
-1   PRIMARY      <derived2>  ALL   NULL           NULL 6     Using temporary; Using filesort
-2   DERIVED      tb_score    ALL   NULL           NULL 6     Using filesort
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>id  select_type  table       type  possible_keys  key  rows  Extra
+1   PRIMARY      &lt;derived2&gt;  ALL   NULL           NULL 6     Using temporary; Using filesort
+2   DERIVED      tb_score    ALL   NULL           NULL 6     Using filesort</code></pre>
+</div>
 
 结果变成：
 
-```text
-stu_name  course_name  MAX(t.score)
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>stu_name  course_name  MAX(t.score)
 李四      数学          97
 张三      英语          100
-张三      语文          98
-```
+张三      语文          98</code></pre>
+</div>
 
 在本次数据上，这恰好是正确姓名。但要注意：只有严格模式关闭时这类查询才返回结果；而且依赖“排序后取组第一行”仍不是可靠的标准 SQL 写法。
 
@@ -148,35 +154,39 @@ stu_name  course_name  MAX(t.score)
 
 8.4.13 默认同样 `derived_merge=on`。关闭严格模式后，带派生表的查询返回：
 
-```text
-stu_name  course_name  MAX(t.score)
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>stu_name  course_name  MAX(t.score)
 张三      数学          97
 李四      语文          98
-李四      英语          100
-```
+李四      英语          100</code></pre>
+</div>
 
 TREE 计划：
 
-```text
--> Table scan on <temporary>
-    -> Aggregate using temporary table
-        -> Table scan on tb_score
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>-&gt; Table scan on &lt;temporary&gt;
+    -&gt; Aggregate using temporary table
+        -&gt; Table scan on tb_score</code></pre>
+</div>
 
 关闭 `derived_merge` 后，本机 8.4.13 得到：
 
-```text
-stu_name  course_name  MAX(t.score)
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>stu_name  course_name  MAX(t.score)
 张三      英语          100
 张三      语文          98
-李四      数学          97
-```
+李四      数学          97</code></pre>
+</div>
 
 8.4 的默认严格模式会在一开始就拒绝这条 SQL：
 
-```text
-ERROR 1055 (42000): Expression #1 of SELECT list is not in GROUP BY clause ...
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>ERROR 1055 (42000): Expression #1 of SELECT list is not in GROUP BY clause ...</code></pre>
+</div>
 
 这其实是正确的保护：**不要让数据库猜组内该显示哪一行**。
 
@@ -207,12 +217,13 @@ ORDER BY course_name;
 
 本机 8.4.13：
 
-```text
-stu_name  course_name  score
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>stu_name  course_name  score
 李四      数学          97
 张三      英语          100
-张三      语文          98
-```
+张三      语文          98</code></pre>
+</div>
 
 并列最高分时，`ROW_NUMBER()` 只取一行。如果要保留并列，用 `RANK()`；如果不跳号，用 `DENSE_RANK()`。
 

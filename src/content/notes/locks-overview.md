@@ -161,11 +161,12 @@ UNLOCK TABLES;                   -- 释放
 
 本机 8.4.13 实测：会话执行 `SELECT * FROM t_student WHERE id=8 FOR UPDATE` 时，查询 `performance_schema.data_locks` 能看到两行锁：
 
-```text
-ENGINE   OBJECT_NAME  LOCK_TYPE  LOCK_MODE       LOCK_STATUS  LOCK_DATA
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>ENGINE   OBJECT_NAME  LOCK_TYPE  LOCK_MODE       LOCK_STATUS  LOCK_DATA
 INNODB   t_student    TABLE      IX              GRANTED      NULL
-INNODB   t_student    RECORD     X,REC_NOT_GAP   GRANTED      8
-```
+INNODB   t_student    RECORD     X,REC_NOT_GAP   GRANTED      8</code></pre>
+</div>
 
 表级 IX + 行级 X（记录锁）同时存在，正是意向锁协调多粒度锁的直接证据。
 
@@ -201,15 +202,20 @@ INNODB   t_student    RECORD     X,REC_NOT_GAP   GRANTED      8
 
 **版本差异**：从 MySQL 8.0 起，默认值是 **2**（交错模式）；本机实测 8.4.13 为 2，**5.7.44 为 1**（连续模式）。这是 5.7 迁移到 8.x 时需要注意的行为变化——如果依赖"单条语句内自增值连续"，升级后要显式设为 1。
 
-```text
--- 8.4.13
-mysql> SHOW VARIABLES LIKE 'innodb_autoinc_lock_mode';
-+--------------------------+-------+
+```sql
+SHOW VARIABLES LIKE 'innodb_autoinc_lock_mode';
+```
+
+MySQL 8.4.13：
+
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>+--------------------------+-------+
 | Variable_name            | Value |
 +--------------------------+-------+
 | innodb_autoinc_lock_mode | 2     |
-+--------------------------+-------+
-```
++--------------------------+-------+</code></pre>
+</div>
 
 ![自增列与插入结果](/imgs/mysql/locks-overview/image-20241210223648871.png)
 

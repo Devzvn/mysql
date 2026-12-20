@@ -320,16 +320,19 @@ SET SESSION optimizer_switch='index_condition_pushdown=off';
 1   SIMPLE       t_emp  NULL        range  idx_name_age   idx_name_age  86       NULL  1     12.50     Using where</code></pre>
 </div>
 
-5.7.44 在相同 SQL 上给出相同方向的差异：
+5.7.44 在相同 SQL 上给出相同方向的差异。`index_condition_pushdown=on`：
 
 <div class="run-result">
 <p>运行结果</p>
-<pre><code>-- index_condition_pushdown=on
-id  select_type  table  partitions  type   possible_keys  key           key_len  ref   rows  filtered  Extra
-1   SIMPLE       t_emp  NULL        range  idx_name_age   idx_name_age  86       NULL  1     12.50     Using index condition
+<pre><code>id  select_type  table  partitions  type   possible_keys  key           key_len  ref   rows  filtered  Extra
+1   SIMPLE       t_emp  NULL        range  idx_name_age   idx_name_age  86       NULL  1     12.50     Using index condition</code></pre>
+</div>
 
--- index_condition_pushdown=off
-id  select_type  table  partitions  type   possible_keys  key           key_len  ref   rows  filtered  Extra
+`index_condition_pushdown=off`：
+
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>id  select_type  table  partitions  type   possible_keys  key           key_len  ref   rows  filtered  Extra
 1   SIMPLE       t_emp  NULL        range  idx_name_age   idx_name_age  86       NULL  1     12.50     Using where</code></pre>
 </div>
 

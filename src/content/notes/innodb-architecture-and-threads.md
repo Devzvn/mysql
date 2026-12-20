@@ -63,7 +63,7 @@ InnoDB 的磁盘结构在 5.7 → 8.0 之间发生了几次重要搬迁，理解
 对照本机 8.4.13 的参数，这些演变都落到了实处：
 
 <div class="run-result">
-<p>运行结果 · MySQL 8.4.13</p>
+<p>运行结果</p>
 <pre><code>Variable_name	Value
 datadir	D:\software\mysql-8.4.13\data\
 innodb_data_file_path	ibdata1:12M:autoextend
@@ -97,7 +97,7 @@ InnoDB 大量使用异步 IO（AIO）处理读写。早期版本有 4 个 IO Thr
 事务提交后，不再需要的 Undo 日志由 Purge Thread 回收（清理已分配的 undo 页）。它由 `innodb_purge_threads` 控制，本机 8.4 默认 4 个：
 
 <div class="run-result">
-<p>运行结果 · MySQL 8.4.13</p>
+<p>运行结果</p>
 <pre><code>Variable_name	Value
 innodb_purge_threads	4
 innodb_page_cleaners	1</code></pre>

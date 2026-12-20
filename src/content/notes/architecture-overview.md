@@ -33,10 +33,14 @@ MySQL Server 自顶向下大致是四层：
 
 本机 8.4.13 的连接层相关参数：
 
+```sql
+SHOW VARIABLES WHERE Variable_name IN ('max_connections','thread_cache_size','port','socket');
+SHOW GLOBAL STATUS LIKE 'Threads_connected';
+```
+
 <div class="run-result">
 <p>运行结果</p>
-<pre><code>mysql&gt; SHOW VARIABLES WHERE Variable_name IN ('max_connections','thread_cache_size','port','socket');
-+-------------------+-------+
+<pre><code>+-------------------+-------+
 | Variable_name     | Value |
 +-------------------+-------+
 | max_connections   | 151   |
@@ -45,7 +49,6 @@ MySQL Server 自顶向下大致是四层：
 | thread_cache_size | 9     |
 +-------------------+-------+
 
-mysql&gt; SHOW GLOBAL STATUS LIKE 'Threads_connected';
 +-------------------+-------+
 | Variable_name     | Value |
 +-------------------+-------+
@@ -79,18 +82,21 @@ mysql&gt; SHOW GLOBAL STATUS LIKE 'Threads_connected';
 
 原稿把这三步讲成概念，其实 MySQL 会把过程记录下来。本机 8.4.13 对一条 `SELECT` 打开 `optimizer_trace` 后，输出的主干是：
 
+```sql
+SET optimizer_trace='enabled=on';
+SELECT id, amount FROM notes_bak.t_order WHERE user_id=1;
+SELECT JSON_PRETTY(TRACE) FROM information_schema.OPTIMIZER_TRACE LIMIT 1\G
+```
+
 <div class="run-result">
 <p>运行结果</p>
-<pre><code>mysql&gt; SET optimizer_trace='enabled=on';
-mysql&gt; SELECT id, amount FROM notes_bak.t_order WHERE user_id=1;
-+----+--------+
+<pre><code>+----+--------+
 | id | amount |
 +----+--------+
 |  1 |  10.50 |
 |  3 |  99.90 |
 +----+--------+
 
-mysql&gt; SELECT JSON_PRETTY(TRACE) FROM information_schema.OPTIMIZER_TRACE LIMIT 1\G
 {
   "steps": [
     { "join_preparation":  { ... "expanded_query": "select ... where user_id = 1" ... } },
@@ -106,10 +112,13 @@ mysql&gt; SELECT JSON_PRETTY(TRACE) FROM information_schema.OPTIMIZER_TRACE LIMI
 
 三段正好对应概念：**join_preparation** 是解析与准备（把 `*` 展开成具体列），**join_optimization** 是优化（条件化简、估算扫描代价、挑访问路径），**join_execution** 是执行。同一条语句用 `EXPLAIN FORMAT=TREE` 看到的执行计划，正是优化阶段的产物：
 
+```sql
+EXPLAIN FORMAT=TREE SELECT id,amount FROM notes_bak.t_order WHERE user_id=1;
+```
+
 <div class="run-result">
 <p>运行结果</p>
-<pre><code>mysql&gt; EXPLAIN FORMAT=TREE SELECT id,amount FROM notes_bak.t_order WHERE user_id=1;
-EXPLAIN
+<pre><code>EXPLAIN
 -&gt; Filter: (notes_bak.t_order.user_id = 1)  (cost=0.75 rows=1)
     -&gt; Table scan on t_order  (cost=0.75 rows=5)</code></pre>
 </div>
@@ -120,18 +129,30 @@ EXPLAIN
 
 原稿花大量篇幅讲 `query_cache_type`、`Qcache_hits` 这些，那是 5.7 及更早的事。查询缓存缓存的是**查询结果本身**，要求 SQL 逐字符相同（空格、大小写、注释不同都不命中），任何表改动就让相关缓存全部失效，命中率极低、还拖慢写入。8.0 起整体移除。本机实测：
 
+```sql
+SHOW VARIABLES WHERE Variable_name IN ('have_query_cache','query_cache_type');
+```
+
+MySQL 8.4.13：
+
 <div class="run-result">
 <p>运行结果</p>
-<pre><code>-- MySQL 8.4.13
-mysql&gt; SHOW VARIABLES WHERE Variable_name IN ('have_query_cache','query_cache_type');
-+------------------+-------+
+<pre><code>+------------------+-------+
 | Variable_name    | Value |
 +------------------+-------+
 | have_query_cache | NO    |   ← 查询缓存已移除
++------------------+-------+</code></pre>
+</div>
 
--- MySQL 5.7.44
-mysql&gt; SHOW VARIABLES WHERE Variable_name IN ('have_query_cache','query_cache_type','query_cache_size');
-+------------------+---------+
+```sql
+SHOW VARIABLES WHERE Variable_name IN ('have_query_cache','query_cache_type','query_cache_size');
+```
+
+MySQL 5.7.44：
+
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>+------------------+---------+
 | Variable_name    | Value   |
 +------------------+---------+
 | have_query_cache | YES     |

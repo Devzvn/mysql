@@ -45,9 +45,8 @@ END;
 
 本机实测三种参数的用法：
 
-<div class="run-result">
-<p>运行结果 · MySQL 8.4.13</p>
-<pre><code>DELIMITER //
+```sql
+DELIMITER //
 CREATE PROCEDURE p_square(IN num INT, OUT result INT)
 BEGIN
   SET result = num * num;
@@ -60,10 +59,19 @@ DELIMITER ;
 
 SET @r = 0;
 CALL p_square(7, @r);
-SELECT @r AS square;          -- 49
+SELECT @r AS square;
 SET @t = 10;
 CALL p_accumulate(@t, 5);
-SELECT @t AS accumulated;     -- 15</code></pre>
+SELECT @t AS accumulated;
+```
+
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>square
+49
+
+accumulated
+15</code></pre>
 </div>
 
 OUT 参数 `@r` 接收了平方结果 49，INOUT 参数 `@t` 从 10 变成 15——这演示了过程"返回多个值"的方式。
@@ -90,10 +98,14 @@ OUT 参数 `@r` 接收了平方结果 49，INOUT 参数 `@t` 从 10 变成 15—
 
 调用用 `CALL`，语法 `CALL 过程名(参数...)`：
 
+```sql
+CALL p_square(7, @r);
+SELECT @r;
+```
+
 <div class="run-result">
-<p>运行结果 · MySQL 8.4.13</p>
-<pre><code>CALL p_square(7, @r);
-SELECT @r;   -- 49</code></pre>
+<p>运行结果</p>
+<pre><code>49</code></pre>
 </div>
 
 存储过程可以直接显示结果集（`SELECT`），也可以只通过 OUT 参数返回，取决于过程体的写法。
@@ -114,9 +126,8 @@ END
 
 本机实测创建一个统计员工数的函数并像内置函数一样调用：
 
-<div class="run-result">
-<p>运行结果 · MySQL 8.4.13</p>
-<pre><code>DELIMITER //
+```sql
+DELIMITER //
 CREATE FUNCTION f_emp_count() RETURNS INT
 DETERMINISTIC
 READS SQL DATA
@@ -124,7 +135,13 @@ BEGIN
   RETURN (SELECT COUNT(*) FROM emp);
 END//
 DELIMITER ;
-SELECT f_emp_count() AS emp_count;   -- 4</code></pre>
+SELECT f_emp_count() AS emp_count;
+```
+
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>emp_count
+4</code></pre>
 </div>
 
 存储函数的使用方法与 MySQL 内置函数完全一样——区别只是它由用户定义。
@@ -151,11 +168,14 @@ SELECT * FROM information_schema.ROUTINES
 
 本机实测 `information_schema.ROUTINES`，能看到过程与函数、确定性、数据访问类型、安全类型：
 
-<div class="run-result">
-<p>运行结果 · MySQL 8.4.13</p>
-<pre><code>SELECT ROUTINE_NAME,ROUTINE_TYPE,IS_DETERMINISTIC,SQL_DATA_ACCESS,SECURITY_TYPE
+```sql
+SELECT ROUTINE_NAME,ROUTINE_TYPE,IS_DETERMINISTIC,SQL_DATA_ACCESS,SECURITY_TYPE
 FROM information_schema.ROUTINES WHERE ROUTINE_SCHEMA='obj_lab';
-ROUTINE_NAME   ROUTINE_TYPE  IS_DETERMINISTIC  SQL_DATA_ACCESS  SECURITY_TYPE
+```
+
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>ROUTINE_NAME   ROUTINE_TYPE  IS_DETERMINISTIC  SQL_DATA_ACCESS  SECURITY_TYPE
 f_emp_count    FUNCTION      YES               READS SQL DATA   DEFINER
 p_accumulate   PROCEDURE     NO                CONTAINS SQL     DEFINER
 p_square       PROCEDURE     NO                CONTAINS SQL     DEFINER</code></pre>

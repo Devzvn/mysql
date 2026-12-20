@@ -71,7 +71,7 @@ InnoDB 的改进型 LRU 把链表分成两段：以 midpoint 为界，前面是 
 本机 8.4.13 实测：
 
 <div class="run-result">
-<p>运行结果 · MySQL 8.4.13</p>
+<p>运行结果</p>
 <pre><code>Variable_name	Value
 innodb_old_blocks_pct	37
 innodb_old_blocks_time	1000</code></pre>
@@ -83,10 +83,13 @@ innodb_old_blocks_time	1000</code></pre>
 
 用 `innodb_buffer_pool_size` 查看和设置。本机 8.4.13 默认 256MB（268435456 字节）：
 
+```sql
+SHOW VARIABLES LIKE 'innodb_buffer_pool_size';
+```
+
 <div class="run-result">
-<p>运行结果 · MySQL 8.4.13</p>
-<pre><code>SHOW VARIABLES LIKE 'innodb_buffer_pool_size';
-Variable_name	Value
+<p>运行结果</p>
+<pre><code>Variable_name	Value
 innodb_buffer_pool_size	268435456   -- 256MB</code></pre>
 </div>
 
@@ -123,7 +126,7 @@ innodb_buffer_pool_instances = 2
 本机实测该值为 1。经验规则：缓冲池小于 1GB 时多实例意义不大，较大时可设为 8 或 16。此外还有 `innodb_buffer_pool_chunk_size`（本机 128MB），缓冲池大小会按 chunk 对齐。
 
 <div class="run-result">
-<p>运行结果 · MySQL 8.4.13</p>
+<p>运行结果</p>
 <pre><code>Variable_name	Value
 innodb_buffer_pool_instances	1
 innodb_buffer_pool_chunk_size	134217728</code></pre>
@@ -141,7 +144,7 @@ innodb_buffer_pool_chunk_size	134217728</code></pre>
 命中率 = (read_requests − reads) / read_requests。本机实测：
 
 <div class="run-result">
-<p>运行结果 · MySQL 8.4.13</p>
+<p>运行结果</p>
 <pre><code>Variable_name	Value
 Innodb_buffer_pool_read_requests	22051
 Innodb_buffer_pool_reads	989
@@ -159,7 +162,7 @@ Innodb_buffer_pool_reads	989
 - **Log Buffer**：暂存 redo 数据，本机默认 64MB（`innodb_log_buffer_size=67108864`），由 `innodb_flush_log_at_trx_commit` 控制刷盘策略（默认 1，最安全）。
 
 <div class="run-result">
-<p>运行结果 · MySQL 8.4.13</p>
+<p>运行结果</p>
 <pre><code>Variable_name	Value
 innodb_change_buffer_max_size	25
 innodb_adaptive_hash_index	OFF

@@ -23,10 +23,11 @@ EXPLAIN SELECT * FROM t_emp WHERE age = 28;
 
 8.4.13 与 5.7.44 都给出：
 
-```text
-id  select_type  table  partitions  type  possible_keys  key      key_len  ref    rows  filtered  Extra
-1   SIMPLE       t_emp  NULL        ref   idx_age        idx_age  4        const  1     100.00    NULL
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>id  select_type  table  partitions  type  possible_keys  key      key_len  ref    rows  filtered  Extra
+1   SIMPLE       t_emp  NULL        ref   idx_age        idx_age  4        const  1     100.00    NULL</code></pre>
+</div>
 
 字段含义：
 
@@ -99,9 +100,10 @@ SELECT * FROM t_emp WHERE age = 28;
 
 输出：
 
-```text
--> Index lookup on t_emp using idx_age (age=28)  (cost=0.35 rows=1)
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>-&gt; Index lookup on t_emp using idx_age (age=28)  (cost=0.35 rows=1)</code></pre>
+</div>
 
 TREE 把计划画成自上而下的执行树，父子关系一目了然。它比表格格式更适合复杂连接与子查询。
 
@@ -115,12 +117,13 @@ FROM t_emp e JOIN t_dept d ON e.dept = d.dept;
 
 本机 8.4.13：
 
-```text
--> Nested loop inner join  (cost=2.85 rows=8) (actual time=0.0298..0.036 rows=8 loops=1)
-    -> Table scan on d  (cost=0.55 rows=3) (actual time=0.0091..0.0098 rows=3 loops=1)
-    -> Index lookup on e using idx_dept_age (dept=d.dept)
-       (cost=0.589 rows=2.67) (actual time=0.00743..0.0081 rows=2.67 loops=3)
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>-&gt; Nested loop inner join  (cost=2.85 rows=8) (actual time=0.0298..0.036 rows=8 loops=1)
+    -&gt; Table scan on d  (cost=0.55 rows=3) (actual time=0.0091..0.0098 rows=3 loops=1)
+    -&gt; Index lookup on e using idx_dept_age (dept=d.dept)
+       (cost=0.589 rows=2.67) (actual time=0.00743..0.0081 rows=2.67 loops=3)</code></pre>
+</div>
 
 这里要重点看两类差异：
 
@@ -170,9 +173,10 @@ system > const > eq_ref > ref > range > index > ALL
 
 例如：
 
-```text
-rows=1  filtered=12.50
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>rows=1  filtered=12.50</code></pre>
+</div>
 
 表示优化器预计从索引读取 1 行，其中约 12.5% 会通过剩余条件。这两个数字相乘才接近最终输出行数。
 
@@ -208,11 +212,12 @@ SHOW WARNINGS;
 
 本机 8.4.13：
 
-```text
-Level  Code  Message
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>Level  Code  Message
 Note   1003  /* select#1 */ select `mysql_notes`.`t_emp`.`age` AS `age`
-              from `mysql_notes`.`t_emp` where (`mysql_notes`.`t_emp`.`age` = 28)
-```
+              from `mysql_notes`.`t_emp` where (`mysql_notes`.`t_emp`.`age` = 28)</code></pre>
+</div>
 
 5.7.44 的输出类似，但使用反引号与别名展开的细节略有不同。SHOW WARNINGS 对识别常量折叠、视图合并、子查询改写很有帮助。
 

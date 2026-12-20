@@ -54,13 +54,14 @@ ANALYZE TABLE t_emp;
 
 `Cardinality` 表示索引列不同值的估计数量。本机 8.4.13：
 
-```text
-Key_name       Column_name  Cardinality
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>Key_name       Column_name  Cardinality
 PRIMARY        id           8
 idx_age        age          8
 idx_dept_age   dept         3
-idx_dept_age   age          8
-```
+idx_dept_age   age          8</code></pre>
+</div>
 
 优化器用它估算“某个等值条件会返回多少行”。如果实际数据严重倾斜，单一 Cardinality 不足以描述分布：比如 `dept` 只有 3 个不同值，但 `dev` 可能占 90% 的行。
 
@@ -76,10 +77,11 @@ ANALYZE TABLE t_emp UPDATE HISTOGRAM ON age WITH 4 BUCKETS;
 
 输出：
 
-```text
-Table              Op        Msg_type  Msg_text
-mysql_notes.t_emp  histogram status    Histogram statistics created for column 'age'.
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>Table              Op        Msg_type  Msg_text
+mysql_notes.t_emp  histogram status    Histogram statistics created for column 'age'.</code></pre>
+</div>
 
 查看直方图：
 
@@ -93,17 +95,19 @@ WHERE SCHEMA_NAME='mysql_notes'
 
 本机输出：
 
-```text
-age  [[24, 26, 0.25, 2], [28, 29, 0.5, 2], [31, 33, 0.75, 2], [35, 42, 1.0, 2]]
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>age  [[24, 26, 0.25, 2], [28, 29, 0.5, 2], [31, 33, 0.75, 2], [35, 42, 1.0, 2]]</code></pre>
+</div>
 
 4 个桶中，每个桶覆盖约 25% 的数据，第三个字段是累积频率。优化器据此估计 `age BETWEEN 28 AND 29` 会命中多少行，而不是假设所有值均匀分布。
 
 5.7.44 执行同一条语句直接报语法错误：
 
-```text
-ERROR 1064 (42000) ... near 'UPDATE HISTOGRAM ON age WITH 4 BUCKETS' at line 1
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>ERROR 1064 (42000) ... near 'UPDATE HISTOGRAM ON age WITH 4 BUCKETS' at line 1</code></pre>
+</div>
 
 删除直方图：
 
@@ -121,14 +125,15 @@ SELECT @@optimizer_switch;
 
 本机 8.4.13 中几个关键项：
 
-```text
-index_condition_pushdown=on
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>index_condition_pushdown=on
 mrr=on
 mrr_cost_based=on
 semijoin=on
 derived_merge=on
-prefer_ordering_index=on
-```
+prefer_ordering_index=on</code></pre>
+</div>
 
 | 开关 | 作用 |
 |---|---|

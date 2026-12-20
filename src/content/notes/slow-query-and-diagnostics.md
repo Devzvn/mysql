@@ -31,14 +31,15 @@ SHOW VARIABLES WHERE Variable_name IN (
 
 8.4.13 输出：
 
-```text
-Variable_name                  Value
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>Variable_name                  Value
 log_queries_not_using_indexes  OFF
 long_query_time                2.000000
 min_examined_row_limit         0
 slow_query_log                 ON
-slow_query_log_file            D:\software\mysql-8.4.13\data\DESKTOP-3RM647L-slow.log
-```
+slow_query_log_file            D:\software\mysql-8.4.13\data\DESKTOP-3RM647L-slow.log</code></pre>
+</div>
 
 参数含义：
 
@@ -65,11 +66,12 @@ SELECT COUNT(*) FROM t_emp e1 JOIN t_emp e2 ON e1.age = e2.age;
 
 日志文件片段：
 
-```text
-# Query_time: 0.000190  Lock_time: 0.000001 Rows_sent: 1  Rows_examined: 16
+<div class="run-result">
+<p>运行结果</p>
+<pre><code># Query_time: 0.000190  Lock_time: 0.000001 Rows_sent: 1  Rows_examined: 16
 SET timestamp=1797516558;
-SELECT COUNT(*) FROM t_emp e1 JOIN t_emp e2 ON e1.age=e2.age;
-```
+SELECT COUNT(*) FROM t_emp e1 JOIN t_emp e2 ON e1.age=e2.age;</code></pre>
+</div>
 
 `Query_time` 是执行秒数，`Lock_time` 是等待锁的时间，`Rows_examined` 是检查行数，`Rows_sent` 是返回行数。检查很多、返回很少，通常意味着过滤发生在 Server 层，值得检查索引。
 
@@ -97,15 +99,16 @@ LIMIT 1\G
 
 实测片段：
 
-```text
-query: SELECT COLUMN_NAME , HISTOGRAM ... E_NAME = ? AND COLUMN_NAME = ?
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>query: SELECT COLUMN_NAME , HISTOGRAM ... E_NAME = ? AND COLUMN_NAME = ?
 db: mysql_notes
 exec_count: 1
 total_latency: 763.10 us
 no_index_used_count: 1
 rows_examined: 1
-digest: 0c4df277581ad612a15f522d76629e40d6cc95213adf39475c1842c585f2bd50
-```
+digest: 0c4df277581ad612a15f522d76629e40d6cc95213adf39475c1842c585f2bd50</code></pre>
+</div>
 
 摘要列把参数化后的 SQL 合并成同一个 digest，方便按模式统计，而不是被字面量拆散。
 

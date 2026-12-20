@@ -25,16 +25,17 @@ UPDATE account SET money = money + 100 WHERE name = 'B';
 
 MySQL 里是否支持事务取决于存储引擎。用 `SHOW ENGINES` 可以看到各引擎对事务、XA 和保存点的支持情况。本机 5.7.44 的输出：
 
-```text
-Engine          Support  Transactions  XA    Savepoints
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>Engine          Support  Transactions  XA    Savepoints
 InnoDB          DEFAULT  YES           YES   YES
 MRG_MYISAM      YES      NO            NO    NO
 MEMORY          YES      NO            NO    NO
 BLACKHOLE       YES      NO            NO    NO
 MyISAM          YES      NO            NO    NO
 CSV             YES      NO            NO    NO
-ARCHIVE         YES      NO            NO    NO
-```
+ARCHIVE         YES      NO            NO    NO</code></pre>
+</div>
 
 8.4.13 的输出一致：只有 InnoDB 完整支持事务、XA 和保存点。这也是后面所有讨论都默认使用 InnoDB 的原因。
 
@@ -196,25 +197,33 @@ MySQL 默认是 REPEATABLE READ。查看当前隔离级别时，**8.4 与 5.7 �
 
 8.4.13 上，旧变量 `tx_isolation` 已经移除，只能用 `transaction_isolation`。本机实测：
 
-```text
-mysql> SHOW VARIABLES LIKE 'transaction_isolation';
-+-----------------------+-----------------+
+```sql
+SHOW VARIABLES LIKE 'transaction_isolation';
+```
+
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>+-----------------------+-----------------+
 | Variable_name         | Value           |
 +-----------------------+-----------------+
 | transaction_isolation | REPEATABLE-READ |
-+-----------------------+-----------------+
-```
++-----------------------+-----------------+</code></pre>
+</div>
 
 5.7.44 上两个名字都在（`transaction_isolation` 从 5.7.20 起引入，用来替换 `tx_isolation`），本机实测两者都返回 REPEATABLE-READ：
 
-```text
-mysql> SHOW VARIABLES LIKE 'tx_isolation';
-+---------------+-----------------+
+```sql
+SHOW VARIABLES LIKE 'tx_isolation';
+```
+
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>+---------------+-----------------+
 | Variable_name | Value           |
 +---------------+-----------------+
 | tx_isolation  | REPEATABLE-READ |
-+---------------+-----------------+
-```
++---------------+-----------------+</code></pre>
+</div>
 
 所以跨版本脚本要写 `@@transaction_isolation`——它在 5.7.20+ 和 8.4 上都可用，而 `@@tx_isolation` 在 8.4 上会报未知变量。
 
@@ -297,10 +306,11 @@ UPDATE t_account SET money = money + 100 WHERE id = 1;
 SELECT * FROM t_account WHERE id = 1;
 ```
 
-```text
-id  name      money
-1   zhangsan  1100.00
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>id  name      money
+1   zhangsan  1100.00</code></pre>
+</div>
 
 ![会话1第一次修改](/imgs/mysql/transactions/image-20241201225029223.png)
 
@@ -318,30 +328,32 @@ INSERT INTO t_account VALUES (3,'wangwu',1000);
 ROLLBACK TO s2;
 ```
 
-```text
-id  name      money
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>id  name      money
 1   zhangsan  1100.00
 2   lisi      900.00
 
 --- 回滚到 S2 后（撤销插入，保留两次 UPDATE） ---
 id  name      money
 1   zhangsan  1100.00
-2   lisi      900.00
-```
+2   lisi      900.00</code></pre>
+</div>
 
 本机另一次实测（回滚到 S1）展示了更细的粒度：
 
-```text
---- after rollback to s1 ---
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>--- after rollback to s1 ---
 id  name      money
 1   zhangsan  1100.00
-2   lisi      1000.00     <- lisi 的 -100 被撤销，zhangsan 的 +100 保留
+2   lisi      1000.00     &lt;- lisi 的 -100 被撤销，zhangsan 的 +100 保留
 
 --- after commit ---
 id  name      money
 1   zhangsan  1100.00
-2   lisi      1000.00
-```
+2   lisi      1000.00</code></pre>
+</div>
 
 要点：`ROLLBACK TO s1` 只撤销 s1 之后的改动，s1 之前的操作仍保留，事务也没有结束。只有 `COMMIT` 或完整的 `ROLLBACK` 才结束事务。
 

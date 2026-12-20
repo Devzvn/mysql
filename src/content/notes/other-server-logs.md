@@ -27,13 +27,21 @@ log-error=/path/to/mysqld.log
 SHOW VARIABLES LIKE 'log_err%';
 ```
 
-本机两版实测：
+本机两版实测。MySQL 8.4.13：
 
-```
--- 8.4.13 与 5.7.44
-log_error           = stderr
-log_error_verbosity = 2   (8.4) / 3   (5.7)
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>log_error           = stderr
+log_error_verbosity = 2</code></pre>
+</div>
+
+MySQL 5.7.44：
+
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>log_error           = stderr
+log_error_verbosity = 3</code></pre>
+</div>
 
 因为本机两个实例是用 `--console` 前台方式启动的，错误日志直接输出到标准错误（stderr），所以查不到 `.err` 文件——这是启动方式决定的，不是没开日志。正常以服务方式安装时，`log_error` 会指向数据目录里的具体文件。
 
@@ -100,13 +108,14 @@ SET GLOBAL general_log=OFF;
 
 日志文件的实际内容：
 
-```
-D:\software\mysql-8.4.13\bin\mysqld.exe, Version: 8.4.13 (MySQL Community Server - GPL). started with:
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>D:\software\mysql-8.4.13\bin\mysqld.exe, Version: 8.4.13 (MySQL Community Server - GPL). started with:
 TCP Port: 3307, Named Pipe: MySQL
 Time                 Id Command    Argument
 2026-12-17T15:10:18.436679Z   45  Query  SELECT 'probe from log lab' AS marker
-2026-12-17T15:10:18.436833Z   45  Query  SET GLOBAL general_log=OFF
-```
+2026-12-17T15:10:18.436833Z   45  Query  SET GLOBAL general_log=OFF</code></pre>
+</div>
 
 每一行有时间戳、连接 ID、命令类型（Query）和具体的 SQL。这正是它用于还原现场的价值。
 
@@ -126,15 +135,16 @@ Time                 Id Command    Argument
 
 一个中继日志片段：
 
-```
-SET TIMESTAMP=1618558728 /*!*/;
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>SET TIMESTAMP=1618558728 /*!*/;
 BEGIN
 # at 950
 #210416 15:38:48 server id 1  end_log_pos 832  Table_map: `db`.`t` mapped to number 91
 # at 1000
 #210416 15:38:48 server id 1  end_log_pos 872  Delete_rows: table id 91 flags: STMT_END_F
-# at 1040
-```
+# at 1040</code></pre>
+</div>
 
 其中 `server id 1` 指主服务器，说明主库对表做了一次删除。中继日志回放完成后，不再需要的文件会被 SQL 线程自动清理（由 `relay_log_purge` 控制）。
 

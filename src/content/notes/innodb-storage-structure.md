@@ -48,13 +48,16 @@ InnoDB 数据文件的存储结构是自上而下的一棵层级树：
 
 本机 8.4.13 的实测，建一个通用表空间并把表放进去：
 
-<div class="run-result">
-<p>运行结果 · MySQL 8.4.13</p>
-<pre><code>CREATE TABLESPACE ts_demo ADD DATAFILE 'ts_demo.ibd' ENGINE=InnoDB;
+```sql
+CREATE TABLESPACE ts_demo ADD DATAFILE 'ts_demo.ibd' ENGINE=InnoDB;
 CREATE TABLE t_ts(c1 INT PRIMARY KEY) TABLESPACE ts_demo;
 SELECT SPACE,NAME,ROW_FORMAT,FILE_SIZE FROM information_schema.INNODB_TABLESPACES
   WHERE NAME LIKE 'ts_demo';
-SPACE	NAME	ROW_FORMAT	FILE_SIZE
+```
+
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>SPACE	NAME	ROW_FORMAT	FILE_SIZE
 27	ts_demo	Any	114688</code></pre>
 </div>
 
@@ -75,18 +78,22 @@ SPACE	NAME	ROW_FORMAT	FILE_SIZE
 
 **从 MySQL 8.0 起，`innodb_file_format` 和 `innodb_large_prefix` 参数都被移除了**，Antelope/Barracuda 这个二分概念也不再用于配置。文件格式的概念被弱化，用户直接面对的是行格式（ROW_FORMAT）。本机实测确认这两个变量都不存在：
 
+```sql
+SHOW VARIABLES WHERE Variable_name IN ('innodb_default_row_format','innodb_file_format','innodb_large_prefix');
+```
+
 <div class="run-result">
-<p>运行结果 · MySQL 8.4.13</p>
-<pre><code>SHOW VARIABLES WHERE Variable_name IN ('innodb_default_row_format','innodb_file_format','innodb_large_prefix');
-Variable_name	Value
-innodb_default_row_format	dynamic
--- innodb_file_format、innodb_large_prefix 无输出：已移除</code></pre>
+<p>运行结果</p>
+<pre><code>Variable_name	Value
+innodb_default_row_format	dynamic</code></pre>
 </div>
+
+`innodb_file_format`、`innodb_large_prefix` 没有输出，说明这两个变量已经移除。
 
 作为对照，5.7.44 里这两个参数仍在：
 
 <div class="run-result">
-<p>运行结果 · MySQL 5.7.44</p>
+<p>运行结果</p>
 <pre><code>Variable_name	Value
 innodb_file_format	Barracuda
 innodb_large_prefix	ON</code></pre>
@@ -120,10 +127,13 @@ ALTER TABLE t ROW_FORMAT=COMPRESSED;
 
 本机实测，默认建的表行格式就是 Dynamic：
 
+```sql
+SHOW TABLE STATUS FROM part_lab LIKE 't_range'\G
+```
+
 <div class="run-result">
-<p>运行结果 · MySQL 8.4.13</p>
-<pre><code>SHOW TABLE STATUS FROM part_lab LIKE 't_range'\G
-Name: t_range
+<p>运行结果</p>
+<pre><code>Name: t_range
 Engine: InnoDB
 Row_format: Dynamic
 Create_options: partitioned</code></pre>
@@ -134,7 +144,7 @@ Create_options: partitioned</code></pre>
 页默认 16KB，可在初始化时用 `innodb_page_size` 改为 4K/8K/32K/64K（本机 8.4 为 16384）。一页至少要能放下两行，因此单行大小有上限：默认 16KB 页下，单行最大约 8KB（受页内开销影响）。超长的 VARCHAR、BLOB、TEXT 会把超出部分放到溢出页，这正是由 DYNAMIC 行格式的页外存储机制处理的。
 
 <div class="run-result">
-<p>运行结果 · MySQL 8.4.13</p>
+<p>运行结果</p>
 <pre><code>Variable_name	Value
 innodb_page_size	16384</code></pre>
 </div>

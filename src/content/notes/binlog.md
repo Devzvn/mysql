@@ -18,14 +18,14 @@ published: false
 SHOW VARIABLES LIKE '%log_bin%';
 ```
 
-从 MySQL 8.0 起 binlog **默认开启**（8.0 之前默认关闭，需要显式配置 `log-bin`）。本机两版都在 my.ini 里显式开启了 binlog，实测：
+从 MySQL 8.0 起 binlog **默认开启**（8.0 之前默认关闭，需要显式配置 `log-bin`）。本机两版都在 my.ini 里显式开启了 binlog。MySQL 8.4.13 与 5.7.44 的实测形态相同，路径中的版本目录各自对应：
 
-```
--- 8.4.13 与 5.7.44
-log_bin          = ON
-log_bin_basename = D:\software\mysql-<版本>\data\mysql-bin
-log_bin_index    = D:\software\mysql-<版本>\data\mysql-bin.index
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>log_bin          = ON
+log_bin_basename = D:\software\mysql-&lt;版本&gt;\data\mysql-bin
+log_bin_index    = D:\software\mysql-&lt;版本&gt;\data\mysql-bin.index</code></pre>
+</div>
 
 几个关键变量：
 
@@ -73,12 +73,13 @@ SHOW BINARY LOGS;
 
 本机 8.4.13 实测（每行还有 `Encrypted` 列，5.7 没有）：
 
-```
-Log_name          File_size  Encrypted
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>Log_name          File_size  Encrypted
 mysql-bin.000001  181        No
 mysql-bin.000002  8048       No
-mysql-bin.000003  8661       No
-```
+mysql-bin.000003  8661       No</code></pre>
+</div>
 
 binlog 是二进制文件，要看内容得用 `mysqlbinlog` 工具，或者用 SQL 命令 `SHOW BINLOG EVENTS`：
 
@@ -119,8 +120,9 @@ mysqlbinlog --no-defaults -v --base64-output=DECODE-ROWS mysql-bin.000003 | tail
 
 本机在 8.4.13 上建库并做 INSERT/UPDATE/DELETE 后，用 `mysqlbinlog -v` 解析 mysql-bin.000003，能看到 Row 格式把每条数据变更拆成一组事件。以 UPDATE 为例：
 
-```
-# at 8042
+<div class="run-result">
+<p>运行结果</p>
+<pre><code># at 8042
 #261217 23:10:07 server id 84  end_log_pos 8121  Anonymous_GTID  last_committed=24
 #261217 23:10:07 server id 84  end_log_pos 8198  Query  BEGIN
 #261217 23:10:07 server id 84  end_log_pos 8274  Table_map: `binlog_demo`.`t` mapped to number 98
@@ -133,8 +135,8 @@ mysqlbinlog --no-defaults -v --base64-output=DECODE-ROWS mysql-bin.000003 | tail
 ###   @1=1
 ###   @2='carol'
 #261217 23:10:07 server id 84  end_log_pos 8363  Xid = 225
-COMMIT
-```
+COMMIT</code></pre>
+</div>
 
 一个事务包含这些事件：
 

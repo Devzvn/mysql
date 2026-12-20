@@ -20,11 +20,12 @@ published: false
 
 本机实测：开启事务执行 `SELECT * FROM t_student WHERE id=8 FOR UPDATE`，在另一个会话查锁信息：
 
-```text
-ENGINE   OBJECT_NAME  LOCK_TYPE  LOCK_MODE       LOCK_STATUS  LOCK_DATA
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>ENGINE   OBJECT_NAME  LOCK_TYPE  LOCK_MODE       LOCK_STATUS  LOCK_DATA
 INNODB   t_student    TABLE      IX              GRANTED      NULL
-INNODB   t_student    RECORD     X,REC_NOT_GAP   GRANTED      8
-```
+INNODB   t_student    RECORD     X,REC_NOT_GAP   GRANTED      8</code></pre>
+</div>
 
 `X,REC_NOT_GAP` 就是 X 型的记录锁：`X` 表示排他，`REC_NOT_GAP` 表示"只锁记录、不锁间隙"。查询 `LOCK_DATA` 是 8，明确只锁了 id=8 这一行。
 
@@ -59,11 +60,12 @@ Session2 不会被阻塞。因为表里没有 id=5，两个会话加的都是间
 
 本机实测这个场景，`LOCK_MODE` 显示为 `X,GAP`：
 
-```text
-ENGINE   OBJECT_NAME  LOCK_TYPE  LOCK_MODE  LOCK_STATUS  LOCK_DATA
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>ENGINE   OBJECT_NAME  LOCK_TYPE  LOCK_MODE  LOCK_STATUS  LOCK_DATA
 INNODB   t_student    TABLE      IX          GRANTED      NULL
-INNODB   t_student    RECORD     X,GAP       GRANTED      8
-```
+INNODB   t_student    RECORD     X,GAP       GRANTED      8</code></pre>
+</div>
 
 `X,GAP` 表示 X 型间隙锁，`LOCK_DATA=8` 指的是"锁住 8 前面的间隙"，不是锁住 8 本身。
 
@@ -99,12 +101,13 @@ SELECT * FROM performance_schema.data_locks\G
 
 本机实测范围查询 `SELECT * FROM t_student WHERE id>3 AND id<=15 FOR UPDATE`：
 
-```text
-ENGINE   OBJECT_NAME  LOCK_TYPE  LOCK_MODE  LOCK_STATUS  LOCK_DATA
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>ENGINE   OBJECT_NAME  LOCK_TYPE  LOCK_MODE  LOCK_STATUS  LOCK_DATA
 INNODB   t_student    TABLE      IX          GRANTED      NULL
 INNODB   t_student    RECORD     X           GRANTED      8
-INNODB   t_student    RECORD     X           GRANTED      15
-```
+INNODB   t_student    RECORD     X           GRANTED      15</code></pre>
+</div>
 
 这里 `LOCK_MODE` 只有 `X`（没有 `REC_NOT_GAP` 也没有 `GAP`），就是标准的临键锁，锁住 (3,8] 和 (8,15]。
 

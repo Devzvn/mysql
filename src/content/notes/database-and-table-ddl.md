@@ -18,12 +18,11 @@ DDL（Data Definition Language，数据定义语言）负责定义数据库和�
 
 ### 创建数据库
 
-<div class="run-result">
-<p>运行结果</p>
-<pre><code>CREATE DATABASE [IF NOT EXISTS] db_name
+```sql
+CREATE DATABASE [IF NOT EXISTS] db_name
   [CHARACTER SET charset_name]
-  [COLLATE collation_name];</code></pre>
-</div>
+  [COLLATE collation_name];
+```
 
 `IF NOT EXISTS` 让重复执行不报错；`CHARACTER SET` 指定字符集避免乱码；`COLLATE` 指定校对规则（决定字符串怎么比较和排序）。本机 8.4.13 的默认字符集是 `utf8mb4`，默认校对规则 `utf8mb4_0900_ai_ci`（5.7 默认是 `utf8mb4_general_ci`）——这是 8.4 与 5.7 一个容易忽略的差异，影响字符串比较和排序结果。
 
@@ -41,10 +40,13 @@ DDL（Data Definition Language，数据定义语言）负责定义数据库和�
 
 本机 8.4 的 `SHOW CREATE DATABASE` 输出值得看一眼：
 
+```sql
+SHOW CREATE DATABASE sqlbasic\G
+```
+
 <div class="run-result">
 <p>运行结果</p>
-<pre><code>mysql&gt; SHOW CREATE DATABASE sqlbasic\G
-*************************** 1. row ***************************
+<pre><code>*************************** 1. row ***************************
        Database: sqlbasic
 Create Database: CREATE DATABASE `sqlbasic` /*!40100 DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci */ /*!80016 DEFAULT ENCRYPTION='N' */</code></pre>
 </div>
@@ -67,29 +69,29 @@ Create Database: CREATE DATABASE `sqlbasic` /*!40100 DEFAULT CHARACTER SET utf8m
 
 ### 创建表
 
-<div class="run-result">
-<p>运行结果</p>
-<pre><code>CREATE [TEMPORARY] TABLE [IF NOT EXISTS] tbl_name (
+```sql
+CREATE [TEMPORARY] TABLE [IF NOT EXISTS] tbl_name (
     列名 数据类型 [约束],
     ...,
     [PRIMARY KEY (...)],
     [FOREIGN KEY (...) REFERENCES 父表(...)],
     [INDEX 索引名 (...)]
-) [ENGINE=存储引擎] [DEFAULT CHARSET=字符集] [COLLATE=排序规则];</code></pre>
-</div>
+) [ENGINE=存储引擎] [DEFAULT CHARSET=字符集] [COLLATE=排序规则];
+```
 
 `TEMPORARY` 建临时表，会话结束自动消失；`ENGINE` 指定存储引擎，8.4 默认 InnoDB。建表的过程同时是在实施完整性约束（实体、引用、域完整性）。
 
 本机实测建一张员工表：
 
+```sql
+CREATE TABLE t_emp(id INT PRIMARY KEY AUTO_INCREMENT, name VARCHAR(20),
+                   salary DECIMAL(10,2), dept VARCHAR(20));
+DESC t_emp;
+```
+
 <div class="run-result">
 <p>运行结果</p>
-<pre><code>mysql&gt; CREATE TABLE t_emp(id INT PRIMARY KEY AUTO_INCREMENT, name VARCHAR(20),
-    -&gt; salary DECIMAL(10,2), dept VARCHAR(20));
-mysql&gt; SHOW CREATE DATABASE sqlbasic\G  -- 默认 utf8mb4 / utf8mb4_0900_ai_ci / InnoDB
-
-mysql&gt; DESC t_emp;
-+-------+--------------+------+-----+---------+----------------+
+<pre><code>+-------+--------------+------+-----+---------+----------------+
 | Field | Type         | Null | Key | Default | Extra          |
 +-------+--------------+------+-----+---------+----------------+
 | id    | int          | NO   | PRI | NULL    | auto_increment |
@@ -98,6 +100,8 @@ mysql&gt; DESC t_emp;
 | dept  | varchar(20)  | YES  |     | NULL    |                |
 +-------+--------------+------+-----+---------+----------------+</code></pre>
 </div>
+
+当前库默认字符集仍是 `utf8mb4` / `utf8mb4_0900_ai_ci`，默认引擎是 InnoDB。
 
 ![CREATE TABLE 创建数据表](/imgs/mysql/database-and-table-ddl/image-20241116161905878.png)
 

@@ -25,11 +25,14 @@ WHERE TABLE_SCHEMA='库名' AND TABLE_NAME='表名';
 
 本机实测 t_emp 表只有主键约束：
 
+```sql
+SELECT CONSTRAINT_NAME, CONSTRAINT_TYPE FROM information_schema.TABLE_CONSTRAINTS
+WHERE TABLE_SCHEMA='sqlbasic' AND TABLE_NAME='t_emp';
+```
+
 <div class="run-result">
 <p>运行结果</p>
-<pre><code>mysql&gt; SELECT CONSTRAINT_NAME, CONSTRAINT_TYPE FROM information_schema.TABLE_CONSTRAINTS
-    -&gt; WHERE TABLE_SCHEMA='sqlbasic' AND TABLE_NAME='t_emp';
-+-----------------+-----------------+
+<pre><code>+-----------------+-----------------+
 | CONSTRAINT_NAME | CONSTRAINT_TYPE |
 +-----------------+-----------------+
 | PRIMARY         | PRIMARY KEY     |
@@ -145,19 +148,30 @@ CHECK 检查字段值是否满足条件（一般是范围）。这是原稿信�
 
 **8.0.16 起 CHECK 真正生效并被强制执行**。本机两版对照，插入 `age=-5` 到一个带 `CHECK (age >= 0)` 的表：
 
+```sql
+CREATE TABLE t_check(id INT PRIMARY KEY, age INT CHECK (age >= 0));
+INSERT INTO t_check VALUES(1, 25);
+INSERT INTO t_check VALUES(2, -5);
+```
+
+MySQL 8.4.13 上，合法行能插入，非法行被拒绝：
+
 <div class="run-result">
 <p>运行结果</p>
-<pre><code>-- MySQL 8.4.13（CHECK 生效）
-mysql&gt; CREATE TABLE t_check(id INT PRIMARY KEY, age INT CHECK (age >= 0));
-mysql&gt; INSERT INTO t_check VALUES(1, 25);        -- 成功
-mysql&gt; INSERT INTO t_check VALUES(2, -5);
-ERROR 3819 (HY000) at line 1: Check constraint 't_check_chk_1' is violated.
+<pre><code>ERROR 3819 (HY000) at line 1: Check constraint 't_check_chk_1' is violated.</code></pre>
+</div>
 
--- MySQL 5.7.44（CHECK 被解析但忽略）
-mysql&gt; CREATE TABLE t_check(id INT PRIMARY KEY, age INT CHECK (age >= 0));
-mysql&gt; INSERT INTO t_check VALUES(2, -5);        -- 成功，无警告
-mysql&gt; SELECT * FROM t_check;
-+----+-----+
+MySQL 5.7.44 上，CHECK 被解析但忽略，`-5` 能写进去：
+
+```sql
+CREATE TABLE t_check(id INT PRIMARY KEY, age INT CHECK (age >= 0));
+INSERT INTO t_check VALUES(2, -5);
+SELECT * FROM t_check;
+```
+
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>+----+-----+
 | id | age |
 +----+-----+
 |  2 |  -5 |

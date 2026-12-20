@@ -44,10 +44,13 @@ SET SESSION 变量名 = 值;
 
 本机实测：`max_connections` 是纯全局变量，在会话级别查它会报错——正好印证"有些变量只能全局"：
 
+```sql
+SELECT @@global.max_connections AS g, @@session.max_connections AS s;
+```
+
 <div class="run-result">
-<p>运行结果 · MySQL 8.4.13</p>
-<pre><code>SELECT @@global.max_connections AS g, @@session.max_connections AS s;
-ERROR 1238 (HY000): Variable 'max_connections' is a GLOBAL variable</code></pre>
+<p>运行结果</p>
+<pre><code>ERROR 1238 (HY000): Variable 'max_connections' is a GLOBAL variable</code></pre>
 </div>
 
 ![查看系统变量](/imgs/mysql/variables-flow-control-and-cursors/image-20241215151547068.png)
@@ -100,12 +103,21 @@ DECLARE 变量名 类型 [DEFAULT 值];
 
 `SET GLOBAL` 只临时生效，重启后失效。**MySQL 8.0 新增 `SET PERSIST`**，把全局变量的值写入数据目录下的 `mysqld-auto.cnf`，下次启动自动加载，实现真正持久化。本机实测：
 
+```sql
+SET PERSIST max_execution_time = 3000;
+SELECT @@global.max_execution_time;
+```
+
 <div class="run-result">
-<p>运行结果 · MySQL 8.4.13</p>
-<pre><code>SET PERSIST max_execution_time = 3000;
-SELECT @@global.max_execution_time;   -- 3000
--- 数据目录 mysqld-auto.cnf 内容：
-{"Version": 2, "mysql_dynamic_variables": {
+<p>运行结果</p>
+<pre><code>3000</code></pre>
+</div>
+
+数据目录里的 `mysqld-auto.cnf` 内容是：
+
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>{"Version": 2, "mysql_dynamic_variables": {
   "max_execution_time": {"Value": "3000", ...}}}</code></pre>
 </div>
 
@@ -216,13 +228,12 @@ END REPEAT;
 
 本机实测 WHILE 累加（1+2+3+4+5）：
 
-<div class="run-result">
-<p>运行结果 · MySQL 8.4.13</p>
-<pre><code>CREATE PROCEDURE p_loop_sum(OUT total INT, OUT times INT)
+```sql
+CREATE PROCEDURE p_loop_sum(OUT total INT, OUT times INT)
 BEGIN
   DECLARE i INT DEFAULT 0;
   DECLARE s INT DEFAULT 0;
-  WHILE i &lt; 5 DO
+  WHILE i < 5 DO
     SET i = i + 1;
     SET s = s + i;
   END WHILE;
@@ -230,7 +241,11 @@ BEGIN
 END//
 CALL p_loop_sum(@total, @times);
 SELECT @total AS loop_sum, @times AS loop_times;
-loop_sum  loop_times
+```
+
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>loop_sum  loop_times
 15        5</code></pre>
 </div>
 
@@ -277,9 +292,8 @@ DECLARE cursor_name CURSOR FOR select_statement;
 
 本机实测一个用游标遍历员工表求和的过程，配合 `NOT FOUND` 处理程序判断遍历结束：
 
-<div class="run-result">
-<p>运行结果 · MySQL 8.4.13</p>
-<pre><code>CREATE PROCEDURE p_cursor_sum(OUT total DECIMAL(10,2), OUT cnt INT)
+```sql
+CREATE PROCEDURE p_cursor_sum(OUT total DECIMAL(10,2), OUT cnt INT)
 BEGIN
   DECLARE done INT DEFAULT 0;
   DECLARE sal DECIMAL(10,2);
@@ -298,7 +312,11 @@ BEGIN
 END//
 CALL p_cursor_sum(@tsum, @tcnt);
 SELECT @tsum AS cursor_sum, @tcnt AS cursor_cnt;
-cursor_sum  cursor_cnt
+```
+
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>cursor_sum  cursor_cnt
 52000.00    4</code></pre>
 </div>
 

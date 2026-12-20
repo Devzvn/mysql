@@ -38,11 +38,12 @@ FROM t_emp e JOIN t_dept d ON e.dept = d.dept;
 
 8.4.13：
 
-```text
--> Nested loop inner join  (cost=2.85 rows=8)
-    -> Table scan on d  (cost=0.55 rows=3)
-    -> Index lookup on e using idx_dept_age (dept=d.dept)  (cost=0.589 rows=2.67)
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>-&gt; Nested loop inner join  (cost=2.85 rows=8)
+    -&gt; Table scan on d  (cost=0.55 rows=3)
+    -&gt; Index lookup on e using idx_dept_age (dept=d.dept)  (cost=0.589 rows=2.67)</code></pre>
+</div>
 
 优化器让较小的 `d` 做驱动表，再对 `e` 做索引查找。这就是“小表驱动大表”在计划里的样子。
 
@@ -64,22 +65,24 @@ FROM t_join_a a JOIN t_join_b b ON a.dept = b.dept;
 
 8.4.13：
 
-```text
--> Inner hash join (a.dept = b.dept)  (cost=3.2 rows=3)
-    -> Table scan on a  (cost=0.117 rows=8)
-    -> Hash
-        -> Table scan on b  (cost=0.55 rows=3)
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>-&gt; Inner hash join (a.dept = b.dept)  (cost=3.2 rows=3)
+    -&gt; Table scan on a  (cost=0.117 rows=8)
+    -&gt; Hash
+        -&gt; Table scan on b  (cost=0.55 rows=3)</code></pre>
+</div>
 
 哈希连接从 MySQL 8.0.18 引入，适合等值连接且没有合适索引的场景。它需要为哈希表分配内存，内存不足时会分块落盘。
 
 5.7.44 对同样 SQL 给出：
 
-```text
-id  select_type  table  partitions  type  possible_keys  key  key_len  ref  rows  filtered  Extra
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>id  select_type  table  partitions  type  possible_keys  key  key_len  ref  rows  filtered  Extra
 1   SIMPLE       b        NULL        ALL   NULL           NULL  NULL     NULL 3     100.00    NULL
-1   SIMPLE       a        NULL        ALL   NULL           NULL  NULL     NULL 8     12.50     Using where; Using join buffer (Block Nested Loop)
-```
+1   SIMPLE       a        NULL        ALL   NULL           NULL  NULL     NULL 8     12.50     Using where; Using join buffer (Block Nested Loop)</code></pre>
+</div>
 
 5.7 只能用 Block Nested Loop，通过 join buffer 减少内层扫描次数，但成本仍高于正确的索引连接或哈希连接。
 
@@ -115,12 +118,13 @@ WHERE e.dept IN (SELECT dept FROM t_dept WHERE budget > 250000);
 
 本机 8.4.13：
 
-```text
--> Nested loop inner join
-    -> Filter: (t_dept.budget > 250000.00)
-        -> Table scan on t_dept
-    -> Index lookup on e using idx_dept_age (dept=t_dept.dept)
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>-&gt; Nested loop inner join
+    -&gt; Filter: (t_dept.budget &gt; 250000.00)
+        -&gt; Table scan on t_dept
+    -&gt; Index lookup on e using idx_dept_age (dept=t_dept.dept)</code></pre>
+</div>
 
 `EXISTS` 写法在优化器内部可以得到相同计划：
 
@@ -152,9 +156,10 @@ SELECT name, age FROM t_emp WHERE dept='dev' ORDER BY age;
 
 `idx_dept_age (dept, age)` 先按 dept 定位，再按 age 有序返回，8.4.13 的计划是：
 
-```text
--> Index lookup on t_emp using idx_dept_age (dept='dev')
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>-&gt; Index lookup on t_emp using idx_dept_age (dept='dev')</code></pre>
+</div>
 
 不能利用索引的例子：
 
@@ -196,10 +201,11 @@ SELECT dept, COUNT(*) FROM t_emp GROUP BY dept;
 
 输出：
 
-```text
--> Group aggregate: count(0)
-    -> Covering index scan on t_emp using idx_dept_age
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>-&gt; Group aggregate: count(0)
+    -&gt; Covering index scan on t_emp using idx_dept_age</code></pre>
+</div>
 
 `idx_dept_age` 的第一列是 dept，且查询只用到 dept 与计数，因此可以覆盖扫描。
 
@@ -217,10 +223,11 @@ SELECT * FROM t_emp ORDER BY id LIMIT 10000, 5;
 
 本机 8.4.13 的计划：
 
-```text
--> Limit/Offset: 5/10000 row(s)
-    -> Index scan on t_emp using PRIMARY
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>-&gt; Limit/Offset: 5/10000 row(s)
+    -&gt; Index scan on t_emp using PRIMARY</code></pre>
+</div>
 
 MySQL 必须先扫描并丢弃前 10000 行。改进方式是用上一页的最大主键做游标：
 

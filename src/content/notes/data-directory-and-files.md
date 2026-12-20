@@ -14,10 +14,13 @@ published: false
 
 数据目录由 `datadir` 参数指定。本机 8.4.13 的输出：
 
+```sql
+SHOW VARIABLES LIKE 'datadir';
+```
+
 <div class="run-result">
-<p>运行结果 · MySQL 8.4.13（Windows）</p>
-<pre><code>SHOW VARIABLES LIKE 'datadir';
-Variable_name	Value
+<p>运行结果</p>
+<pre><code>Variable_name	Value
 datadir	D:\software\mysql-8.4.13\data\</code></pre>
 </div>
 
@@ -38,7 +41,7 @@ Linux 上通常是 `/var/lib/mysql/`。
 直接列出本机 8.4.13 的数据目录根：
 
 <div class="run-result">
-<p>运行结果 · MySQL 8.4.13 数据目录</p>
+<p>运行结果</p>
 <pre><code>#ib_16384_0.dblwr      #ib_16384_1.dblwr
 #innodb_redo/          #innodb_temp/
 auto.cnf               binlog_demo/
@@ -62,7 +65,7 @@ undo_001               undo_002</code></pre>
 数据目录下有一批子目录，每个对应一个数据库（少数例外如 `information_schema`，它没有物理目录，因为是内存中的虚拟库）。
 
 <div class="run-result">
-<p>运行结果 · SHOW DATABASES</p>
+<p>运行结果</p>
 <pre><code>information_schema
 mysql
 performance_schema
@@ -105,7 +108,7 @@ eng_lab
 本机 8.4.13 实测：建一个 MyISAM、一个 CSV、一个 Memory 表，看落盘文件的变化——**每个表都多了一个 `.sdi` 文件**，这正是 8.0 用 SDI 取代 `.frm` 的证据：
 
 <div class="run-result">
-<p>运行结果 · MySQL 8.4.13 · eng_lab 目录</p>
+<p>运行结果</p>
 <pre><code>t_csv.CSM          t_csv.CSV          t_csv_393.sdi
 t_mem_394.sdi
 t_myisam.MYD       t_myisam.MYI       t_myisam_395.sdi</code></pre>
@@ -130,7 +133,7 @@ MyISAM 的数据与索引分开存放，三件套：`.MYD`（数据）+ `.MYI`�
 `ibdata1` 是系统表空间的物理文件，默认 12MB、自扩展：
 
 <div class="run-result">
-<p>运行结果 · MySQL 8.4.13</p>
+<p>运行结果</p>
 <pre><code>Variable_name	Value
 innodb_data_file_path	ibdata1:12M:autoextend
 innodb_file_per_table	ON</code></pre>
@@ -156,7 +159,7 @@ innodb_data_file_path=data1:512M;data2:512M:autoextend
 - **`#innodb_redo/`**：8.0.30 起 redo 日志的新家，目录里是一组 `#ib_redoN` 文件，容量由 `innodb_redo_log_capacity` 控制（本机 100MB）。旧的 `ib_logfile0/1` 已不再使用。
 
 <div class="run-result">
-<p>运行结果 · MySQL 8.4.13 · #innodb_redo/ 目录片段</p>
+<p>运行结果</p>
 <pre><code>#ib_redo10_tmp  3,276,800 bytes
 #ib_redo11_tmp  3,276,800 bytes
 ...

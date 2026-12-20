@@ -44,12 +44,19 @@ buffer 大小由 `innodb_log_buffer_size` 控制。本机的实际值：
 SHOW VARIABLES LIKE 'innodb_log_buffer_size';
 ```
 
-```
--- 8.4.13
-innodb_log_buffer_size = 67108864    -- 64 MB
--- 5.7.44
-innodb_log_buffer_size = 16777216    -- 16 MB
-```
+MySQL 8.4.13：
+
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>innodb_log_buffer_size = 67108864    -- 64 MB</code></pre>
+</div>
+
+MySQL 5.7.44：
+
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>innodb_log_buffer_size = 16777216    -- 16 MB</code></pre>
+</div>
 
 原稿和一些旧资料说默认值是 16M，那是 5.7 及早期 8.0 的情况；从 8.0.30 起默认值已提高到 64M，本机 8.4.13 实测正是 64M。buffer 不必设得过大，它每隔 1 秒就会被后台线程刷盘，几十 MB 通常足够。
 
@@ -60,15 +67,20 @@ innodb_log_buffer_size = 16777216    -- 16 MB
 - **8.0.30 之前**：由 `innodb_log_file_size`（单文件大小，默认 48M）和 `innodb_log_files_in_group`（文件个数，默认 2）控制，磁盘上就是 `ib_logfile0`、`ib_logfile1` 两个文件。本机 5.7.44 实测正是 `48M × 2`。
 - **8.0.30 起**：引入 `innodb_redo_log_capacity` 统一控制 redo 总容量（默认 100MB，最大 128GB），取代上面两个变量；磁盘上改为 `#innodb_redo` 目录里固定 **32 个** `#ib_redo*` 文件，总容量除以 32 就是每个文件的大小。旧的 `innodb_log_file_size` 和 `innodb_log_files_in_group` 已弃用。
 
-本机两版的实测对照：
+本机两版的实测对照。MySQL 8.4.13：
 
-```sql
--- 8.4.13
-innodb_redo_log_capacity = 104857600    -- 100 MB
--- 5.7.44
-innodb_log_file_size     = 50331648      -- 48 MB
-innodb_log_files_in_group = 2
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>innodb_redo_log_capacity = 104857600    -- 100 MB</code></pre>
+</div>
+
+MySQL 5.7.44：
+
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>innodb_log_file_size     = 50331648      -- 48 MB
+innodb_log_files_in_group = 2</code></pre>
+</div>
 
 8.4 的数据目录里，`#innodb_redo` 下正好 32 个文件（`#ib_redo5`、`#ib_redo6` 是普通文件，其余带 `_tmp` 后缀表示尚无 redo 数据），每个约 3.2 MB，合计 100 MB。
 
@@ -119,8 +131,9 @@ redo log 写入不是直接落盘，而是先写 buffer，再按一定频率刷�
 
 ```sql
 SHOW VARIABLES LIKE 'innodb_flush_log_at_trx_commit';
--- 8.4.13 与 5.7.44 均为 1
 ```
+
+8.4.13 与 5.7.44 查到的值都是 `1`。
 
 原稿用一个存储过程做了刷盘策略的性能对比：向表中插入 3 万行、每行显式 COMMIT，参数为 1 时耗时约 26 秒，改为 0 或 2 后耗时会大幅下降——原因是后两者大大减少了 fsync 次数。这个结论方向是对的，但**具体耗时会因机器、磁盘和版本差异极大**，不能照搬秒数。更值得记住的优化是：应该把 3 万行插入放进一个事务、最后提交一次，而不是每行提交一次。把参数设为 0 或 2 来换性能，代价是放弃 ACID 中的持久性，需要明确评估业务能否接受。
 

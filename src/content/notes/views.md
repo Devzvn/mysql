@@ -36,17 +36,20 @@ CREATE [OR REPLACE]
 
 先看最基础的用法。准备一张员工表，建一个"年龄 ≥ 50"的视图：
 
-<div class="run-result">
-<p>运行结果 · MySQL 8.4.13</p>
-<pre><code>CREATE TABLE emp(id INT PRIMARY KEY AUTO_INCREMENT, name VARCHAR(20),
+```sql
+CREATE TABLE emp(id INT PRIMARY KEY AUTO_INCREMENT, name VARCHAR(20),
                  age INT, dept VARCHAR(20), salary DECIMAL(10,2));
 INSERT INTO emp(name,age,dept,salary) VALUES
   ('Alice',30,'dev',9000),('Bob',52,'dev',15000),
   ('Cindy',45,'hr',8000),('Dan',60,'hr',20000);
 CREATE VIEW v_emp_over50 AS
-  SELECT id,name,age,dept FROM emp WHERE age&gt;=50;
+  SELECT id,name,age,dept FROM emp WHERE age>=50;
 SELECT * FROM v_emp_over50;
-id	name	age	dept
+```
+
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>id	name	age	dept
 2	Bob	52	dev
 4	Dan	60	hr</code></pre>
 </div>
@@ -88,10 +91,13 @@ FROM emp e JOIN dept d ON e.dept_id = d.id;
 
 视图在 `SHOW TABLES` 里和普通表一起列出。`DESC` 可以看结构，`SHOW TABLE STATUS` 里 `Comment` 为 `VIEW` 表明它是视图，其余统计信息多为 NULL（因为它不存数据）。最常用的是 `SHOW CREATE VIEW`，能看到完整定义：
 
+```sql
+SHOW CREATE VIEW v_emp_over50\G
+```
+
 <div class="run-result">
-<p>运行结果 · MySQL 8.4.13</p>
-<pre><code>SHOW CREATE VIEW v_emp_over50\G
-                View: v_emp_over50
+<p>运行结果</p>
+<pre><code>                View: v_emp_over50
          Create View: CREATE ALGORITHM=UNDEFINED DEFINER=`root`@`localhost`
            SQL SECURITY DEFINER VIEW `obj_lab`.`v_emp_over50` AS
            select ... from `obj_lab`.`emp` where (`emp`.`age` &gt;= 50)
@@ -101,11 +107,14 @@ collation_connection: utf8mb4_0900_ai_ci</code></pre>
 
 更结构化的信息在 `information_schema.VIEWS` 里，其中 `IS_UPDATABLE` 直接告诉我们这个视图是否可更新：
 
-<div class="run-result">
-<p>运行结果 · MySQL 8.4.13</p>
-<pre><code>SELECT TABLE_NAME,CHECK_OPTION,IS_UPDATABLE,DEFINER,SECURITY_TYPE
+```sql
+SELECT TABLE_NAME,CHECK_OPTION,IS_UPDATABLE,DEFINER,SECURITY_TYPE
 FROM information_schema.VIEWS WHERE TABLE_SCHEMA='obj_lab';
-TABLE_NAME      CHECK_OPTION  IS_UPDATABLE  DEFINER       SECURITY_TYPE
+```
+
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>TABLE_NAME      CHECK_OPTION  IS_UPDATABLE  DEFINER       SECURITY_TYPE
 v_emp_over50    NONE          YES           root@localhost  DEFINER</code></pre>
 </div>
 
@@ -168,16 +177,19 @@ UPDATE v_updatable SET dept='sales' WHERE id=2;   -- 基表 emp 的 dept 也被�
 
 本机实测：聚合视图 `IS_UPDATABLE=NO`，向 `TEMPTABLE` 视图 INSERT 直接报错：
 
-<div class="run-result">
-<p>运行结果 · MySQL 8.4.13</p>
-<pre><code>CREATE VIEW v_agg AS SELECT dept,COUNT(*) cnt,AVG(salary) avg_sal
+```sql
+CREATE VIEW v_agg AS SELECT dept,COUNT(*) cnt,AVG(salary) avg_sal
   FROM emp GROUP BY dept;
 SELECT TABLE_NAME,IS_UPDATABLE FROM information_schema.VIEWS
   WHERE TABLE_SCHEMA='obj_lab';
-v_agg           NO
+INSERT INTO v_temp VALUES(...);
+```
+
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>v_agg           NO
 v_updatable     YES
 
-INSERT INTO v_temp VALUES(...);
 ERROR 1471 (HY000): The target table v_temp of the INSERT is not insertable-into</code></pre>
 </div>
 
@@ -193,15 +205,18 @@ ERROR 1471 (HY000): The target table v_temp of the INSERT is not insertable-into
 
 **WITH CHECK OPTION** 约束通过视图做的修改必须仍落在视图可见范围内。本机实测：一个 `age>=50` 的视图加了 `CASCADED CHECK OPTION` 后，试图把某行年龄改成 30（跑出视图范围）被拒绝：
 
-<div class="run-result">
-<p>运行结果 · MySQL 8.4.13</p>
-<pre><code>CREATE OR REPLACE VIEW v_check AS
-  SELECT id,name,age FROM emp WHERE age&gt;=50
+```sql
+CREATE OR REPLACE VIEW v_check AS
+  SELECT id,name,age FROM emp WHERE age>=50
   WITH CASCADED CHECK OPTION;
 SELECT TABLE_NAME,CHECK_OPTION,IS_UPDATABLE FROM information_schema.VIEWS
   WHERE TABLE_NAME='v_check';
-v_check   CASCADED   YES
 UPDATE v_check SET age=30 WHERE id=2;
+```
+
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>v_check   CASCADED   YES
 ERROR 1369 (HY000): CHECK OPTION failed 'obj_lab.v_check'</code></pre>
 </div>
 

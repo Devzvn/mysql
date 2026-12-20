@@ -12,19 +12,26 @@ published: false
 
 连上服务器，`SELECT VERSION()` 是确认版本最直接的方式。本机两个实验实例：
 
+```sql
+SELECT VERSION() AS version, @@version_comment AS comment;
+```
+
+MySQL 8.4.13（端口 3307）：
+
 <div class="run-result">
 <p>运行结果</p>
-<pre><code>-- MySQL 8.4.13（端口 3307）
-mysql&gt; SELECT VERSION() AS version, @@version_comment AS comment;
-+---------+----------------------------+
+<pre><code>+---------+----------------------------+
 | version | comment                    |
 +---------+----------------------------+
 | 8.4.13  | MySQL Community Server - GPL |
-+---------+----------------------------+
++---------+----------------------------+</code></pre>
+</div>
 
--- MySQL 5.7.44（端口 3308）
-mysql&gt; SELECT VERSION() AS version, @@version_comment AS comment;
-+---------+------------------------------+
+MySQL 5.7.44（端口 3308）：
+
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>+---------+------------------------------+
 | version | comment                      |
 +---------+------------------------------+
 | 5.7.44-log | MySQL Community Server (GPL) |
@@ -98,26 +105,39 @@ mysql&gt; SELECT VERSION() AS version, @@version_comment AS comment;
 
 本机实测的一个典型例子——认证与查询缓存相关变量：
 
+```sql
+SHOW VARIABLES WHERE Variable_name IN ('have_query_cache');
+SHOW VARIABLES LIKE '%authentication%';
+```
+
+MySQL 8.4.13：
+
 <div class="run-result">
 <p>运行结果</p>
-<pre><code>-- MySQL 8.4.13
-mysql&gt; SHOW VARIABLES WHERE Variable_name IN ('have_query_cache');
-+------------------+-------+
+<pre><code>+------------------+-------+
 | Variable_name    | Value |
 +------------------+-------+
 | have_query_cache | NO    |
++------------------+-------+
 
-mysql&gt; SHOW VARIABLES LIKE '%authentication%';
 +-----------------------+----------------------+
 | Variable_name         | Value                |
 +-----------------------+----------------------+
 | authentication_policy | caching_sha2_password,... |
-+-----------------------+----------------------+
--- default_authentication_plugin 已移除，改由 authentication_policy 描述
++-----------------------+----------------------+</code></pre>
+</div>
 
--- MySQL 5.7.44
-mysql&gt; SHOW VARIABLES WHERE Variable_name IN ('have_query_cache','default_authentication_plugin');
-+-------------------------------+-----------------------+
+`default_authentication_plugin` 已移除，改由 `authentication_policy` 描述。
+
+```sql
+SHOW VARIABLES WHERE Variable_name IN ('have_query_cache','default_authentication_plugin');
+```
+
+MySQL 5.7.44：
+
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>+-------------------------------+-----------------------+
 | Variable_name                 | Value                 |
 +-------------------------------+-----------------------+
 | have_query_cache              | YES                   |

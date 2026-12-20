@@ -97,20 +97,30 @@ TRUNCATE [TABLE] tbl;
 
 它属于 DDL，直接丢表重建，不可回滚，且**重置自增计数器**。本机实测对比：
 
+```sql
+DELETE FROM t_emp;
+INSERT INTO t_emp(name) VALUES('a');
+SELECT MAX(id) AS after_delete FROM t_emp;
+```
+
 <div class="run-result">
 <p>运行结果</p>
-<pre><code>mysql&gt; DELETE FROM t_emp;
-mysql&gt; INSERT INTO t_emp(name) VALUES('a');
-mysql&gt; SELECT MAX(id) AS after_delete FROM t_emp;
-+--------------+
+<pre><code>+--------------+
 | after_delete |
 +--------------+
 |            6 |   ← DELETE 后自增继续
++--------------+</code></pre>
+</div>
 
-mysql&gt; TRUNCATE t_emp;
-mysql&gt; INSERT INTO t_emp(name) VALUES('b');
-mysql&gt; SELECT MAX(id) AS after_truncate FROM t_emp;
-+---------------+
+```sql
+TRUNCATE t_emp;
+INSERT INTO t_emp(name) VALUES('b');
+SELECT MAX(id) AS after_truncate FROM t_emp;
+```
+
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>+---------------+
 | after_truncate|
 +---------------+
 |             1 |   ← TRUNCATE 后自增重置

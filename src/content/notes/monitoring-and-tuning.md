@@ -25,7 +25,7 @@ published: false
 状态变量是成本最低的观测入口，用 `SHOW GLOBAL STATUS` 查看。它们大多是**累计值**，要看趋势得间隔采样做差，而不是只看某一时刻的绝对值。本机实测的几个常用项：
 
 <div class="run-result">
-<p>运行结果（MySQL 8.4.13，端口 3307，实例启动 63 秒时的快照）</p>
+<p>运行结果</p>
 <pre><code>Variable_name                       Value
 Com_insert                          8
 Com_select                          57
@@ -52,7 +52,7 @@ Uptime                              63</code></pre>
 状态变量告诉你"发生了多少"，Performance Schema 告诉你"具体是谁、哪条 SQL、花了多久"。本机实测它默认开启：
 
 <div class="run-result">
-<p>运行结果（MySQL 8.4.13，端口 3307）</p>
+<p>运行结果</p>
 <pre><code>Variable_name        Value
 performance_schema  ON
 
@@ -67,7 +67,7 @@ consumers
 Performance Schema 的原始表数据量巨大且难以直接读。8.0 起随服务器提供的 `sys` schema 是一层封装好的视图，把原始数据整理成可直接查询的诊断报表。本机实测有 100 个视图：
 
 <div class="run-result">
-<p>运行结果（MySQL 8.4.13，端口 3307）</p>
+<p>运行结果</p>
 <pre><code>sys_views
 100</code></pre>
 </div>
@@ -83,7 +83,7 @@ Performance Schema 的原始表数据量巨大且难以直接读。8.0 起随服
 本机 `sys.statement_analysis` 的一条实测记录（前面演练备份时执行的 DROP 语句）：
 
 <div class="run-result">
-<p>运行结果（MySQL 8.4.13，端口 3307，节选）</p>
+<p>运行结果</p>
 <pre><code>query: DROP SCHEMA `notes_bak`
 exec_count: 2
 total_latency: 34.66 ms

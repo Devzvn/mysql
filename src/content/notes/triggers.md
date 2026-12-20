@@ -64,9 +64,8 @@ INSERT 触发器在 INSERT 前后执行，除了 INSERT 语句，`LOAD DATA` 和
 
 建一张用户表和一张日志表，插入用户时自动写日志。本机实测：
 
-<div class="run-result">
-<p>运行结果 · MySQL 8.4.13</p>
-<pre><code>CREATE TABLE t_user(id INT PRIMARY KEY, name VARCHAR(30), age INT);
+```sql
+CREATE TABLE t_user(id INT PRIMARY KEY, name VARCHAR(30), age INT);
 CREATE TABLE t_user_log(id INT PRIMARY KEY, action VARCHAR(20), info VARCHAR(50));
 DELIMITER //
 CREATE TRIGGER trg_user_ai AFTER INSERT ON t_user FOR EACH ROW
@@ -77,7 +76,11 @@ END//
 DELIMITER ;
 INSERT INTO t_user VALUES(1,'alice',25);
 SELECT * FROM t_user_log;
-id  action  info
+```
+
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>id  action  info
 1   INSERT  name=alice,age=25</code></pre>
 </div>
 
@@ -110,15 +113,18 @@ UPDATE 触发器里 NEW 是新值、OLD 是旧值。BEFORE UPDATE 时可改 NEW�
 
 原稿的案例是"更新时保持年龄不变"：在 BEFORE UPDATE 里把 NEW.age 设回 OLD.age。本机实测这个效果：
 
-<div class="run-result">
-<p>运行结果 · MySQL 8.4.13</p>
-<pre><code>CREATE TRIGGER trg_user_bu BEFORE UPDATE ON t_user FOR EACH ROW
+```sql
+CREATE TRIGGER trg_user_bu BEFORE UPDATE ON t_user FOR EACH ROW
 BEGIN
   SET NEW.age = OLD.age;
 END//
 UPDATE t_user SET name='alice2', age=99 WHERE id=1;
 SELECT * FROM t_user;
-id  name    age
+```
+
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>id  name    age
 1   alice2  25      -- 更新写了 age=99，但被触发器改回原值 25</code></pre>
 </div>
 
@@ -149,11 +155,14 @@ END;
 
 查看用 `SHOW TRIGGERS`，或查 `information_schema.TRIGGERS`：
 
-<div class="run-result">
-<p>运行结果 · MySQL 8.4.13</p>
-<pre><code>SELECT TRIGGER_NAME,EVENT_MANIPULATION,ACTION_TIMING,EVENT_OBJECT_TABLE
+```sql
+SELECT TRIGGER_NAME,EVENT_MANIPULATION,ACTION_TIMING,EVENT_OBJECT_TABLE
 FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA='obj_lab';
-TRIGGER_NAME   EVENT_MANIPULATION  ACTION_TIMING  EVENT_OBJECT_TABLE
+```
+
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>TRIGGER_NAME   EVENT_MANIPULATION  ACTION_TIMING  EVENT_OBJECT_TABLE
 trg_user_ai    INSERT              AFTER          t_user
 trg_user_bu    UPDATE              BEFORE         t_user</code></pre>
 </div>
@@ -178,15 +187,18 @@ DROP TRIGGER [IF EXISTS] 触发器名;
 
 原稿说"每个表每个事件每次只允许一个触发器，每个表最多 6 个触发器"。这条规则在 **MySQL 8.0.19 起被放宽**：同一张表、同一事件、同一时机可以建多个触发器，按 `ACTION_ORDER` 顺序执行。本机 8.4 实测，为 `t_user` 的 INSERT 事件建第二个 AFTER 触发器：
 
-<div class="run-result">
-<p>运行结果 · MySQL 8.4.13</p>
-<pre><code>CREATE TRIGGER trg_user_ai2 AFTER INSERT ON t_user FOR EACH ROW
+```sql
+CREATE TRIGGER trg_user_ai2 AFTER INSERT ON t_user FOR EACH ROW
 BEGIN
   INSERT INTO t_user_log VALUES(NEW.id+1000, 'INSERT2', NEW.name);
 END//
 SELECT TRIGGER_NAME, ACTION_ORDER FROM information_schema.TRIGGERS
 WHERE EVENT_MANIPULATION='INSERT';
-TRIGGER_NAME   ACTION_ORDER
+```
+
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>TRIGGER_NAME   ACTION_ORDER
 trg_user_ai    1
 trg_user_ai2   2</code></pre>
 </div>

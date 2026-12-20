@@ -68,12 +68,12 @@ published: false
 
 复制传的是 binlog 事件，因此 binlog 格式直接决定了从库拿到的是什么。三种格式在"日志与恢复"组已经介绍过，这里从复制角度再梳理一遍。
 
-本机实测两版的默认格式都是 `ROW`：
+本机实测两版的默认格式都是 `ROW`。MySQL 8.4.13（端口 3307）与 5.7.44（端口 3308）：
 
-```
--- 8.4.13（端口 3307）与 5.7.44（端口 3308）
-binlog_format = ROW
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>binlog_format = ROW</code></pre>
+</div>
 
 这里要纠正一个常见说法：原始资料和不少老教程都写"STATEMENT 是默认格式"。这在 MySQL 5.7.7 之后就不成立了——从 5.7.7 起默认改为 ROW，8.x 延续这个默认值。只有非常老的版本才默认 STATEMENT。
 

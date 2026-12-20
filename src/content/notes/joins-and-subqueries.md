@@ -57,10 +57,13 @@ SELECT e.name, d.name FROM emp e INNER JOIN dept d ON e.dept_id = d.id;
 
 本机实测内连接：
 
+```sql
+SELECT e.name, d.loc FROM t_emp e INNER JOIN t_dept d ON e.dept=d.dname;
+```
+
 <div class="run-result">
 <p>运行结果</p>
-<pre><code>mysql&gt; SELECT e.name, d.loc FROM t_emp e INNER JOIN t_dept d ON e.dept=d.dname;
-+-------+--------+
+<pre><code>+-------+--------+
 | name  | loc    |
 +-------+--------+
 | Alice | 北京   |
@@ -88,11 +91,14 @@ SELECT d.*, e.* FROM dept d LEFT JOIN emp e ON e.dept_id = d.id;  -- 等价于�
 
 本机实测左外连接——注意 `ops` 部门没有员工，仍被保留，计数为 0（这正是外连接的意义）：
 
+```sql
+SELECT d.dname, COUNT(e.id) AS emp_cnt
+FROM t_dept d LEFT JOIN t_emp e ON e.dept=d.dname GROUP BY d.dname;
+```
+
 <div class="run-result">
 <p>运行结果</p>
-<pre><code>mysql&gt; SELECT d.dname, COUNT(e.id) AS emp_cnt
-    -&gt; FROM t_dept d LEFT JOIN t_emp e ON e.dept=d.dname GROUP BY d.dname;
-+-------+---------+
+<pre><code>+-------+---------+
 | dname | emp_cnt |
 +-------+---------+
 | dev   |       3 |
@@ -190,10 +196,13 @@ LEFT JOIN dept d ON e.dept_id = d.id;
 
 本机实测列子查询：
 
+```sql
+SELECT name FROM t_emp WHERE dept IN (SELECT dname FROM t_dept WHERE loc='北京');
+```
+
 <div class="run-result">
 <p>运行结果</p>
-<pre><code>mysql&gt; SELECT name FROM t_emp WHERE dept IN (SELECT dname FROM t_dept WHERE loc='北京');
-+-------+
+<pre><code>+-------+
 | name  |
 +-------+
 | Alice |

@@ -87,11 +87,14 @@ SELECT city, AVG(age) AS avg_age FROM staff GROUP BY city ORDER BY avg_age;
 
 本机实测一条完整的分组查询：
 
+```sql
+SELECT dept, COUNT(*) cnt, AVG(salary) avg_sal, MAX(salary) max_sal
+FROM t_emp GROUP BY dept HAVING COUNT(*) >= 2 ORDER BY avg_sal DESC;
+```
+
 <div class="run-result">
 <p>运行结果</p>
-<pre><code>mysql&gt; SELECT dept, COUNT(*) cnt, AVG(salary) avg_sal, MAX(salary) max_sal
-    -&gt; FROM t_emp GROUP BY dept HAVING COUNT(*) >= 2 ORDER BY avg_sal DESC;
-+------+-----+--------------+----------+
+<pre><code>+------+-----+--------------+----------+
 | dept | cnt | avg_sal      | max_sal  |
 +------+-----+--------------+----------+
 | hr   |   2 | 14000.000000 | 20000.00 |
@@ -135,14 +138,17 @@ GROUP BY 把多行压成一行，明细就没了。"查每个员工，同时显�
 
 本机实测（同一部门内按薪资降序排名）：
 
+```sql
+SELECT name, dept, salary,
+  ROW_NUMBER() OVER (PARTITION BY dept ORDER BY salary DESC) AS rn,
+  RANK()       OVER (PARTITION BY dept ORDER BY salary DESC) AS rk,
+  SUM(salary)  OVER (PARTITION BY dept) AS dept_sum
+FROM t_emp ORDER BY dept, salary DESC;
+```
+
 <div class="run-result">
 <p>运行结果</p>
-<pre><code>mysql&gt; SELECT name, dept, salary,
-    -&gt;   ROW_NUMBER() OVER (PARTITION BY dept ORDER BY salary DESC) AS rn,
-    -&gt;   RANK()       OVER (PARTITION BY dept ORDER BY salary DESC) AS rk,
-    -&gt;   SUM(salary)  OVER (PARTITION BY dept) AS dept_sum
-    -&gt; FROM t_emp ORDER BY dept, salary DESC;
-+-------+------+----------+----+----+----------+
+<pre><code>+-------+------+----------+----+----+----------+
 | name  | dept | salary   | rn | rk | dept_sum |
 +-------+------+----------+----+----+----------+
 | Bob   | dev  | 15000.00 |  1 |  1 | 33000.00 |

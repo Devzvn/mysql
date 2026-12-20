@@ -25,12 +25,13 @@ published: false
 
 本机实测的 8.4 实例参数：
 
-```
-server_id      = 84
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>server_id      = 84
 server_uuid    = fdcfdab2-fa21-11f1-ba6e-107c61b6b332
 log_bin        = ON
-binlog_format  = ROW
-```
+binlog_format  = ROW</code></pre>
+</div>
 
 `server_id` 和 `server_uuid` 是两个不同的标识，前者用于复制拓扑内寻址，后者是实例在 GTID 中的身份。
 
@@ -40,11 +41,12 @@ binlog_format  = ROW
 
 `auto.cnf` 里存着 `server_uuid`。克隆出来的两台机器 UUID 相同，从库启动复制时会直接失败：
 
-```
-Last_IO_Error: Fatal error: The slave I/O thread stops because master and
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>Last_IO_Error: Fatal error: The slave I/O thread stops because master and
 slave have equal MySQL server UUIDs; these UUIDs must be different for
-replication to work.
-```
+replication to work.</code></pre>
+</div>
 
 处理方式：删除（或修改）从库的 `auto.cnf`，重启实例，MySQL 会生成一个新的 UUID。不要直接复制主库的数据目录而不改这个文件。
 
@@ -131,13 +133,14 @@ ALTER USER 'repl'@'%' IDENTIFIED WITH mysql_native_password BY '123456';
 
 本机 8.4 的用户插件实测：
 
-```
-user              host        plugin
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>user              host        plugin
 mysql.infoschema  localhost   caching_sha2_password
 mysql.session     localhost   caching_sha2_password
 mysql.sys         localhost   caching_sha2_password
-root              localhost   caching_sha2_password
-```
+root              localhost   caching_sha2_password</code></pre>
+</div>
 
 从 5.7 升级上来的老账号如果还是 `mysql_native_password`，复制可以继续工作，但规划上应逐步迁移。
 
@@ -156,10 +159,11 @@ SHOW MASTER STATUS;
 
 本机 8.4 的实测输出：
 
-```
-File             Position  Binlog_Do_DB  Binlog_Ignore_DB  Executed_Gtid_Set
-mysql-bin.000003 8661
-```
+<div class="run-result">
+<p>运行结果</p>
+<pre><code>File             Position  Binlog_Do_DB  Binlog_Ignore_DB  Executed_Gtid_Set
+mysql-bin.000003 8661</code></pre>
+</div>
 
 记下 `File` 和 `Position`。执行完之后尽量不要在主库做无关写入，否则位点会往前走——当然用 GTID 自动定位就没有这个顾虑。
 
